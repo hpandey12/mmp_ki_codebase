@@ -1,0 +1,46 @@
+{"instruction": "if (bPwrCprSignChg_C) the system shall always satisfy if (bPwrCprActEnaMan_C) then pwrCprAct = gain(((pwrCprFrnAct)+(pwrCprReAct)), -1) and if not then pwrCprAct = min(pwrCprFrnAct, pwrCprReAct)\\nelse the system shall always satisfy if  (bPwrCprActEnaMan_C) then pwrCprAct = ((pwrCprFrnAct)+(pwrCprReAct)) and if not then pwrCprAct = min(pwrCprFrnAct, pwrCprReAct)"}
+{"instruction": "if (((stOper)!=(stOperCom_C))|((stRDI)!=(bAbortFllCmd_C))|((stErrLvl)!=(bErrLvlNull_C))) the system shall always satisfy stFillCmd = AbortFllCmd_C\\nelse the system shall always satisfy stFillCmd = stDynComm_C"}
+{"instruction": "if (((bldCtlActv)|(bOilPmpOvrldActv_C))&((stPtModAct)==(stEngPreCtrlOilPmp_C))) the system shall always satisfy tqPreCtrlCh = nMotAct\\nelse the system shall always satisfy tqPreCtrlCh = tqEngPreCtlOilPmp_C"}
+{"instruction": "the system shall always sastisfy if ((tAirCprOutl)-(tAmb)>=(tThdT_C)) then (stAmbTFltCdn)"}
+{"instruction": "if (bDrvModIniSavedEna_C) the system shall always satisfy if (((stDrvModLst)==(stDrvModNorm_C))|((stDrvModLst)==(stDrvModSpt_C))) then stDrvModIni = stDrvModLst\\nand if not then stDrvModIni = stDrvModInDft else the system shall always satisfy stDrvModIni = stDrvModInDft"}
+{"instruction": "if ((stVehGndSpdSigPath)==(bErrGndSpd_C)) the system shall always satisfy stVehGndSpd = stSigErrGndSpd_C\\nelse the system shall always satisfy if ((stVehGndSpdSigPath)>=(bThrGndSpd_C)) then stVehGndSpd = stNotSigGndSpd_C and if not then stVehGndSpd = bVehSpdDirSign"}
+{"instruction": "the system shall always satisfy if ((bSeatSen)<=(pThdPrs_C))&(bBuckleSen) then (stSeatBltFlg)"}
+{"instruction": "the system shall always satisfy if ((((effGbx_C)*(pwrTraInp))/(arGbxHousg_C))+(tSurrndgs))>=(tThdT_C) then (stHiTFlg)"}
+{"instruction": "the system shall always satisfy if (((noGearAct)==(noGearFuCutOffInh_C))|((stPtModAct)==(stPrModFuCutInh_C))) then (bFuCutOffInh)"}
+{"instruction": "if (bDeactvtBrkPedlInvldDet) the system shall always satisfy bBrkPedlInvld = uDeactvtBrkPedlInvld_C\\nelse the system shall always satisfy if (bBrkPrsPercCalcn) then bBrkPedlInvld = bBrkCylInvld else bBrkPedlInvld = bBrkPedlSenInvld"}
+{"instruction": "the system shall always satisfy if ((((bNeutralActv)&(bDrvrPosNotAvlNoEngStrt))|((bEngStrtInh)&(bEngOnInhEna_C)))&(bEngStop)) then (bEngOnInhDrvrAvl)"}
+{"instruction": "the system shall always satisfy effDifferential = ((tqWhlLe)*(agvLe))+((tqWhlRi)*(agvRi))/pwrTraInp"}
+{"instruction": "the system shall always satisfy if (((stPtModAct)==(stPtModEngStpReq_C))&((tqEngAct)<(tqEngMaxStpReq_C))) then (bEngStpReq)"}
+{"instruction": "the system shall always satisfy if ((stTraEngd) != (stTraNotEngd_C)) then tqWhlAct = (((tqMotAct)+(tqCluAct))*(rTraInpWhl)) else tqWhlAct = utqNullCond_C"}
+{"instruction": "\\nif (bErrCfmd) if ((bErrCfmd)&(bWarnIndActv)) the system shall always satisfy stDgOut = uErrCfmd_C + uWarnInd_C\\nelse if ((bErrCfmd)&(!bWarnIndActv)) the system shall always satisfy stDgOut = uErrCfmd_C + uErrNull_C\\nelse the system shall always satisfy stDgOut = (uErrNull_C+uErrNull_C)"}
+{"instruction": " if ((bMorEna)|(bReqTankFlapUnlckEnaOver_C)) the system shall always satisfy bTankFlapMor = bReqTankFlapUnlockOver_C\\nelse the system shall always satisfy bTankFlapMor = bInpSig"}
+{"instruction": "if (bActvDamp) the system shall always satisfy tqMotActWoActvDamp = (max((tqMotAct),tqMotActWoDamp_C) - (tqActvDampAct))\\nelse the system shall always satisfy tqMotActWoActvDamp = (max((tqMotAct),tqMotActWoDamp_C) - (tqActvDampActNull_C))"}
+{"instruction": "if ((bUsePed1)|(bPlauserrCfmd)) the system shall always satisfy (stAccPPos = stAccPPosCfmdErr1_C)\\nelse the system shall always satisfy if (bUncfmErr) then stAccPPos = stAccPPosUncfmdErr_C and if not stAccPPos = stAccPPosOk_C"}
+{"instruction": "the system shall always satisfy if ((pBrkCyl)<=(pBrkPrsThd_C)&(bBrkPedlFlg)) then (stBrkPrsLi)"}
+{"instruction": "if (bMotReqActvUsedReqMod_C), the system shall always satisfy tqMotReqDrv = ((rTraInpWhl)/(tqWhlEmReq)),\\nelse the system shall always satisfy tqMotReqDrv = max((stIpuModReq), (stModAct))"}
+{"instruction": "the system shall always satisfy if ((bDrvRdy)&((noCmpErrLvlIn)=(noSysErrLvlOvrd_C))) then (noCmpErrLvlOut) = (noSysErrLvlOrd_C) else (noCmpErrLvlOut) = (noCmpErrLvlIn)"}
+{"instruction": "if (bNotGear) the system shall always satisfy rEngAct = rTraNeut_C\\nelse the system shall always satisfy if (bRvs) then rEngAct = (rGearAct)*(facTraRvs_C) and if not then rEngAct = rGearAct"}
+{"instruction": "if (bRlvCompRx) the system shall always satisfy  if (bRgnBrkDiReq) then stTqRgnBrkActInvld = stRgnBrkFlt_C and if not then stTqRgnBrkActInvld = stRgnBrkNorm_C else the system shall always satisfy stTqRgnBrkActInvld = stRgnBrkNotIni_C\\n"}
+{"instruction": "the system shall always satisfy mFucellAirUsg = ((pwrStackInp)/(uCellAvg))*((facStoichLambda)*(facStoichCell_C))"}
+{"instruction": "the system shall always satisfy tqBrkAct = ((pBrkAct)*(rdDskBore_C))*((bCoeffOfFricAndMvRd_C)*(noBrkPad_C))"}
+{"instruction": "if ((stTqWhlRgnTar)==(stMbRgnVal_C)) the system shall always satisfy tqWhlRgnReq = max(tqRgnBrkMax, tqRbcWhlRgnTar)\\nelse the system shall always satisfy tqWhlRgnReq = tqRgnBrkNull_C"}
+{"instruction": "if (bEvOn) the system shall always satisfy if (((stPtModReq)==(stPtModReqHyb_C))&(bNeutral)&(tiEngOnAftHybNull_C)) then (bEngOnAftHybPrio)\\nelse the system shall always satisfy if (((stPtModReq)==(stPtModReqHyb_C))&(bNeutral)&(tiEngOnAftHyb_C)) then (bEngOnAftHybPrio)"}
+{"instruction": "the system shall always satisfy if ((((stTraEngd)==(stTraFwdEngd_C))&((stTraEngdTar)==(stTraEngdTarFwd_C)))|(((stTraEngd)==(stTraRvsEngd_C))&((stTraEngdTar)==(stTraEngdTarRvs_C)))) then (bGearEngd)"}
+{"instruction": "if (bUseDoorSeatSig_C) the system shall always satisfy bDrvrOut = ((!bDrvrInp)&(bDrvrOutVeh)&(bDrvRdy)) \\nelse the system shall always satisfy bDrvrOut = bDoorSeatSigNull_C"}
+{"instruction": "the system shall always satisfy if (abs((bVehSpd)-(bTarSpd))>=(vThdSpd_C))&(bCrsCtlDet) then (stChgSpdFlg)"}
+{"instruction": "the system shall always satisfy if (((stOper)==(stOperInit_C))&((stSysErrLvl)==(stSoftShtDwn_C))&((bSysErr)==(bSysErr_C))) then (bNorm2ShtDownReq)"}
+{"instruction": "if (((stESSSup)==(stEssDchaReq_CA))|(bIpuDiReq)) the system shall always satisfy stIpuModReq = stIpuDchaReq_C\\nelse the system shall always satisfy stIpuModReq = stIpuModReqBefDcha"}
+{"instruction": "the system shall always satisfy mFucellHydgUse = ((pwrStackInp)/(uCellAvg))*(facCell_C)"}
+{"instruction": "the system shall always satisfy effFucell = (((uFC)*(iFC))-((uHRB)*(iHRB))-((uETC)*(iETC)))/((mfHydgFucell)*(cHydg))"}
+{"instruction": "the system shall always satisfy cFucellHeatOut = (uCell_C-(uCellAvg))*((noStackCells)*(iInpFucell))"}
+{"instruction": "the system shall always satisfy effWtrCoolr = ((tAirInl)-(tAirOutl))/((tAirInl)-(tWtrInl))"}
+{"instruction": "the system shall always satisfy bErrOutput = ((lenWheelbase_C)/(sin(bSteerAg)))+(lenTirewidth_C) - (bTurnRd)"}
+{"instruction": "the system shall always satisfy mHydTank = (gain(pHydTank, 1e5)*(volHydTank))/(((tHydTank)+(tConvFac_C))*(rHydCor))"}
+{"instruction": "the system shall always satisfy if (((percSocAct)<(percHvBattMaxEngStopInh_C))&(bEngStopInh)&(bEngRunning)) then (bEngOnStopInhPrio)"}
+{"instruction": "the system shall always satisfy if (((dstSenA)+(dstSenB)/2)<=(dstThdDst_C)) then (stReCllsnFlg)"}
+{"instruction": "the system shall always satisfy if (bInpSig)>(bSigThd_C) then (bFltOut)"}
+{"instruction": "if (bEngReqFast) the system shall always satisfy tqEngReq = (tqWhlEngReqFast)/(rTraInpWhl)\\nelse the system shall always satisfy tqEngReq = (tqWhlEngReqSlow)/(rTraInpWhl)"}
+{"instruction": "the system shall always satisfy if (((!bVehCrshDetdInvld)&(bVehCrshDetd))&(bKeyIgOn)&(bCrshDetActv_C)) then (bCrshActv)"}
+{"instruction": "the system shall always satisfy if ((uAccrPPosSen1Sig<0.15)|(uAccrPPosSen1Sig>0.85)) then (bAccrPedlSenOrng)"}
+{"instruction": "the system shall always satisfy if ((bAmbLiSen)<=(bThdLiVal_C)|(bCbnLiSwt)) then (stCbnLiFlg)"}
+{"instruction": "the system shall always satisfy bEquivStress = sqrt((pow(((bSig1)-(bSig2)), 2) + pow(((bSig2)-(bSig3)), 2) + pow(((bSig3)-(bSig1)), 2))/2)"}

@@ -1,0 +1,12 @@
+### Instruction ### 
+Your task is to generate requirements describing a function.
+- The requirements are written in a standard form and describe the value of an output based on inputs and constants. 
+- Ensure the generated instructions follow the same format as the examples.
+- Ensure all variable names in the instruction are distinct from each other. 
+- Ensure the consistency of the names of the quantities throughout the instruction.
+- Each requirement can only have one output.
+- Make sure the instruction can be easily interpreted.
+- Conditions enclosed within () brackets without additional information are always Boolean conditions, for example: '(varA)' implies the condition that value varA is true. Similarly '(!varA)' implies varA is False.
+- Ensure if-else conditions are accurately defined. 
+- Ensure the generated requirements are no longer than 20 words.
+- Generate completely new  and diverse requirements related to mechanical engineering. 

@@ -1,0 +1,16 @@
+M_EXPRESSION -> ( M_EXPRESSION m_operation M_EXPRESSION ) | m_variable_name | parentheses_m_operation_1 ( M_EXPRESSION ) | parentheses_m_operation_2 ( M_EXPRESSION ,  M_EXPRESSION )
+parentheses_m_operation_1 -> abs | sqrt
+parentheses_m_operation_2 -> gain | min | max
+m_operation -> + | - | * | /
+R_EXPRESSION -> M_EXPRESSION | ( M_EXPRESSION r_operation M_EXPRESSION )
+R2_EXPRESSION -> ( M_EXPRESSION r_operation M_EXPRESSION )
+r_operation -> < | <= | > | >= | == | !=
+L_EXPRESSION -> not_operation ( R2_EXPRESSION l_operation R2_EXPRESSION ) | not_operation R2_EXPRESSION | not_operation ( l_variable_name ) | not_operation ( L_EXPRESSION l_operation l_variable_name ) 
+not_operation -> ! | empty 
+l_operation -> and | or
+m_variable_name -> m_x | m_y | m_z | m_t | m_k | m_m | m_n | m_p | m_q | m_r | m_s | m_u | m_v | m_w
+l_variable_name -> l_x | l_y | l_z | l_t | l_k | l_m | l_n | l_p | l_q | l_r | l_s | l_u | l_v | l_w
+l_out_variable_name -> l_varOut
+m_out_variable_name -> m_varOut
+OUT_M_EXPRESSION -> m_out_variable_name = m_variable_name | m_out_variable_name = M_EXPRESSION 
+OUT_L_EXPRESSION -> l_out_variable_name = l_variable_name

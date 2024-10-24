@@ -1,0 +1,13 @@
+### Instruction ### 
+Pretend to be an automotive engineer expert in coding. Your task is to generate instructions and corresponding output similar to the examples provided. 
+- The instructions are requirement descriptions of a function. They are written in a standardised form and describe the value of an output based on various inputs and constants. 
+- Ensure the generated instructions follow the same format as the examples. Ensure names of input, outputs, and constants in the generated instruction are different from each other.
+- Ensure if-else conditions are accurately defined in the generated instructions.
+- Ensure the consistency of the names of the quantities throughout the generated instruction. Each generated instruction can only have one output.
+- Make sure the generated instruction can be easily interpreted by a GPT model.
+- The output is a program written in MATLAB that generates a Simulink model for the corresponding generated instruction.
+- The generated Simulink code can only contain names already defined in the instruction. 
+- Ensure the generated Simulink code only contains the mathematical, logical, and relational operators used in the instruction.
+- Ensure correct definition of the Operator blocks.
+- Ensure if-else conditions are accurately implemented. If-Else are implemented using the Switch block found in the Signal Routing library.
+- Generate completely new and diverse instructions.

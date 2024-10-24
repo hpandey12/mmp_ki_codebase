@@ -1,0 +1,105 @@
+print("##############  Easy: 1  ###############")
+prompt = "Document the following code: benchMarkEasy_1_Y.bPwrSteerOn = ((!benchMarkEasy_1_U.bStandStill) || benchMarkEasy_1_U.bDrvRdy);"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=1024)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Easy: 2  ###############")
+prompt = "Document the following code: benchMarkEasy_2_Y.stMonEna = ((!(benchMarkEasy_2_U.stRedDsgCtl == benchMarkEasy_2_P.stRedDsgCtlPurg_C_Value)) && (!benchMarkEasy_2_U.stEna));"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=1024)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Easy: 3  ###############")
+prompt = "Document the following code: benchMarkEasy_3_Y.tScrSlice = benchMarkEasy_3_U.mCatSlice * benchMarkEasy_3_U.cEgScr / (benchMarkEasy_3_U.qHeatEgRed + benchMarkEasy_3_P.qHeatDeltaLst_C_Value);"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=1024)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Easy: 4  ###############")
+prompt = "Document the following code: benchMarkEasy_4_Y.stDsDocMonOk = (benchMarkEasy_4_U.tDsDocSen - benchMarkEasy_4_U.tDsDocMdlFlt >= benchMarkEasy_4_P.tDsDocDifLoThd_C_Value);"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=1024)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Easy: 5  ###############")
+prompt = "Document the following code: if (benchMarkEasy_5_U.pDsSovSen > benchMarkEasy_5_P.pLoThdDiagSovLeak_C_Value) { benchMarkEasy_5_Y.stDsSovLeakTestMon = benchMarkEasy_5_P.stDsSovMonEna_C_Value; } else { benchMarkEasy_5_Y.stDsSovLeakTestMon = benchMarkEasy_5_P.stDiDsSov_C_Value; }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=1024)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("#############  Medium: 1  ##############")
+prompt = "Document the following code: benchMarkMedium_1_Y.bDrvrInput = ((benchMarkMedium_1_U.stEngMod != benchMarkMedium_1_P.stEngOff_C_Value) || benchMarkMedium_1_U.bBrkPedlPsd || ((benchMarkMedium_1_U.percAccrPedl >= benchMarkMedium_1_P.percAccPedlDrvrDet_C_Value) || benchMarkMedium_1_U.stDrvTar));"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=2500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("#############  Medium: 2  ##############")
+prompt = "Document the following code: benchMarkMedium_2_Y.stPfRgnReq = (benchMarkMedium_2_U.stEngMdPfProt && (benchMarkMedium_2_U.tAvgDoc >= benchMarkMedium_2_P.tAmbSen_C_Value + benchMarkMedium_2_P.tDsDocSen_C_Value) && (benchMarkMedium_2_U.stTstReq != benchMarkMedium_2_P.stManRgnTstReq_C_Value));"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=2500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("#############  Medium: 3  ##############")
+prompt = "Document the following code: rtb_Sub1 = benchMarkMedium_3_U.mfFuHcInjr - benchMarkMedium_3_U.mfEg; if (rtb_Sub1 >= benchMarkMedium_3_P.mfConcCorrThd_C_Value) { benchMarkMedium_3_Y.mfHcRaw = rtb_Sub1 * benchMarkMedium_3_P.facConcHcCorr_C_Value; } else { benchMarkMedium_3_Y.mfHcRaw = rtb_Sub1; }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=2500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("#############  Medium: 4  ##############")
+prompt = "Document the following code: if (benchMarkMedium_4_U.stMonEna > benchMarkMedium_4_P.Switch1_Threshold) { benchMarkMedium_4_Y.stCmpErrInvld = (benchMarkMedium_4_U.tUsScrSen - benchMarkMedium_4_U.tDsScrSen >= benchMarkMedium_4_P.tScrSenThd_C_Value); } else { benchMarkMedium_4_Y.stCmpErrInvld = ((benchMarkMedium_4_U.tUsScrSen != 0.0) && (benchMarkMedium_4_U.tDsScrSen != 0.0) && (benchMarkMedium_4_P.stMonOk_C_Value != 0.0)); }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=2500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("#############  Medium: 5  ##############")
+prompt = "Document the following code: if (benchMarkMedium_5_U.bLamFuEng > benchMarkMedium_5_P.Switch1_Threshold) { tmp = benchMarkMedium_5_U.mfFuEng; } else { tmp = benchMarkMedium_5_P.mfFuMpg_C_Value; } benchMarkMedium_5_Y.lamEng = (benchMarkMedium_5_U.mfAirEng + benchMarkMedium_5_U.mfAirBrn) / benchMarkMedium_5_P.rAfs_C_Value * tmp;"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=2500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Hard: 1  ###############")
+prompt = "Document the following code: if (benchMarkHard_1_U.bErrLvlRstEna_C > benchMarkHard_1_P.Switch1_Threshold) { benchMarkHard_1_Y.stSysErrLvl = benchMarkHard_1_P.stAlemNoActnReq_C_Value; } else if ((benchMarkHard_1_U.stSysErrLvlMax > benchMarkHard_1_P.stMaxRstLvl_C_Value) && (benchMarkHard_1_U.stSysErrOld > benchMarkHard_1_P.stMaxRstLvl_C_Value)) { benchMarkHard_1_Y.stSysErrLvl = benchMarkHard_1_U.stSysErrLvlMax; } else { benchMarkHard_1_Y.stSysErrLvl = fmax(benchMarkHard_1_U.stSysErrLvlMax, benchMarkHard_1_U.stSysErrOld); }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=3500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Hard: 2  ###############")
+prompt = "Document the following code: if (fmax(benchMarkHard_2_U.uBattSenA, benchMarkHard_2_U.uBattSenB) <= benchMarkHard_2_P.uCdnManOvrd_C_Value) { if (benchMarkHard_2_U.bAmbTInvld && benchMarkHard_2_U.bPrsAtmInvld && benchMarkHard_2_U.bFuTnkLvlInvld) {/ benchMarkHard_2_Y.stCdnDiAct = benchMarkHard_2_P.stCdnDi_C_Value; } else { benchMarkHard_2_Y.stCdnDiAct = benchMarkHard_2_P.stCdnEna_C_Value; } } else { benchMarkHard_2_Y.stCdnDiAct = benchMarkHard_2_P.stCdnEnaMan_C_Value; }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=3500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Hard: 3  ###############")
+prompt = "Document the following code: if ((benchMarkHard_3_U.tiScrMonDsgAct > benchMarkHard_3_P.tiScrDsgLoThd_C_Value) && benchMarkHard_3_U.stScrDsgEna) { benchMarkHard_3_Y.stScrDsgDgo = fmax(benchMarkHard_3_P.stCdnDft_C_Value, benchMarkHard_3_P.stCdnDsgAct_C_Value); } else if ((benchMarkHard_3_U.tiScrMonDsgAct == benchMarkHard_3_P.tiScrDsgDft_C_Value) || benchMarkHard_3_U.stScrRls) { benchMarkHard_3_Y.stScrDsgDgo = benchMarkHard_3_P.stMonEna_C_Value; } else { benchMarkHard_3_Y.stScrDsgDgo = benchMarkHard_3_P.stMonDi_C_Value; }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=3500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Hard: 4  ###############")
+prompt = "Document the following code: if ((!benchMarkHard_4_U.bFuQntyInvld) && benchMarkHard_4_U.stTarModEff && benchMarkHard_4_U.bSoiMainMaxExcdd) { benchMarkHard_4_Y.agCkCehrlOfsMax = (benchMarkHard_4_P.agCkOfsPctl_C_Value + benchMarkHard_4_P.agCkMaxPrs_C_Value) * benchMarkHard_4_P.facGainMaxCylPrs_C_Value; } else if (benchMarkHard_4_U.bFuQntyRatMinExcdd || benchMarkHard_4_U.bMaxPrsGovrActv || benchMarkHard_4_U.stPostInjTarDi) { benchMarkHard_4_Y.agCkCehrlOfsMax = benchMarkHard_4_P.agCkOfsPctl_C_Value - benchMarkHard_4_P.agCkMaxPrs_C_Value; } else { benchMarkHard_4_Y.agCkCehrlOfsMax = (benchMarkHard_4_P.agCkOfsPctl_C_Value - benchMarkHard_4_P.agCkMaxPrs_C_Value) * benchMarkHard_4_P.Gain1_Gain; }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=3500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
+print("##############  Hard: 5  ###############")
+prompt = "Document the following code: if (benchMarkHard_5_U.stCmpErrLvlIn > benchMarkHard_5_P.stSenSigErrThdMax_C_Value) { benchMarkHard_5_Y.stCmpErrLvlAct = benchMarkHard_5_P.stErrLvl1_C_Value; } else if ((benchMarkHard_5_U.stCmpErrLvlIn <= benchMarkHard_5_P.stSenSigErrThdMax_C_Value) || (benchMarkHard_5_U.stCmpErrLvlIn > benchMarkHard_5_P.stSenSigErrThd1_C_Value)) { benchMarkHard_5_Y.stCmpErrLvlAct = benchMarkHard_5_P.stErrLvl2_C_Value; } else if ((benchMarkHard_5_U.stCmpErrLvlIn <= benchMarkHard_5_P.stSenSigErrThd1_C_Value) || (benchMarkHard_5_U.stCmpErrLvlIn > benchMarkHard_5_P.stSenSigErrThd2_C_Value)) { benchMarkHard_5_Y.stCmpErrLvlAct = benchMarkHard_5_P.stErrLvl3_C_Value; } else if (benchMarkHard_5_U.stCmpErrLvlIn <= benchMarkHard_5_P.stSenSigErrThdMin_C_Value) { benchMarkHard_5_Y.stCmpErrLvlAct = benchMarkHard_5_P.stErrLvl4_C_Value; } else { benchMarkHard_5_Y.stCmpErrLvlAct = benchMarkHard_5_P.stErrLvl5_C_Value; }"
+pipe = pipeline(task="text-generation", model=model, tokenizer=tokenizer, max_length=3500)
+result = pipe(f"<s>[INST] {prompt} [/INST]")
+print(result[0]['generated_text'])
+print("\n\n")
+
