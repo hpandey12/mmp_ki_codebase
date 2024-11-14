@@ -1,0 +1,244 @@
+from abc import ABC, abstractmethod
+from typing import List, Dict, Any, Optional, Sequence, Union
+import dataclasses
+import os
+import shutil
+import json
+import pandas
+import random
+import io
+from rouge_score import rouge_scorer
+from datetime import datetime
+from mod_prompts import INSTRUCT_PROMPT
+
+@dataclasses.dataclass
+class ExperimentDecodingArguments(object):
+    experiment_name: str = None
+    xlsx_path: str = None
+    num_instructions_to_generate: int = None
+    num_prompt_instructions: int = 4
+    num_machine_generated_prompts: int = 2
+    request_batch_size: int = 3
+    request_batch_response: int = 5
+    num_cpus: int = 8
+    model: str = 'gpt-4o-mini'
+    temperature: float = 0.7
+    top_p: float = 1
+    n: int = 1 # the number of chat completion choices to generate for each input message
+    max_completion_tokens: int = 4096  # hard-code to maximize the length. the requests will be automatically adjusted
+
+@dataclasses.dataclass
+class OpenAIDecodingArguments(object):
+    model: str = 'gpt-4o-mini'
+    max_completion_tokens: int = 4096
+    temperature: float = 0.7
+    top_p: float = 1.0
+    n: int = 1 # the number of chat completion choices to generate for each input message
+    stream: bool = False
+    stop: Optional[Sequence[str]] = None
+    logprobs: Optional[int] = None
+    
+class DataBase:
+    def __init__(self, experiment_args: ExperimentDecodingArguments, llm_args: OpenAIDecodingArguments):
+        self.decoded_experiment_args = {
+                    **experiment_args.__dict__,
+                    **llm_args.__dict__
+        }
+        self.experiment_details_text = None
+        self.output_directory = None
+        self.seed_tasks_path = None
+        self.seed_instruction_data = []
+        self.evolution_instruction_data = []
+        self.machine_instruction_data = []
+        self.all_instructions = []
+        self.all_instruction_tokens = []
+        self.generated_instruction_metadata = []
+        self.buffer_instruction_data = []
+    
+    def convert_excel_to_jsonl(self):
+        def convert_to_single_line(text):
+            return text.replace('\n', '\\n')
+        
+        today = str(datetime.now().strftime('[%Y-%m-%d]_[%H_%M]'))
+        input_file_path = self.decoded_experiment_args['xlsx_path']
+        
+        instructExperimentName = self.decoded_experiment_args['experiment_name'] + "_" + today
+        self.output_directory = os.path.join(os.getcwd(), "Trial_" + instructExperimentName)
+        output_file_path = os.path.join(self.output_directory, 'seed_tasks.jsonl')
+        
+        df = pandas.read_excel(input_file_path, names = ['instruction', 'output'])
+        #print(df['instruction'].loc[0])
+        df['instruction'] = df['instruction'].apply(convert_to_single_line)
+        #print(df['instruction'].loc[0])
+        df['output'] = df['output'].apply(convert_to_single_line)
+        df = df.sample(frac=1)
+
+        if not os.path.exists(self.output_directory):
+            os.makedirs(self.output_directory)
+        else:
+            shutil.rmtree(self.output_directory)
+            os.makedirs(self.output_directory)
+            
+        with open(output_file_path, 'w') as f:
+            for _, row in df.iterrows():
+                json_record = row.to_dict()
+                f.write(json.dumps(json_record) + '\n')
+        
+        print(f"conversion complete. JSONL file saved to {output_file_path}")
+        self.seed_tasks_path = output_file_path
+        shutil.copy2("seed_tasks.xlsx", os.path.join(self.output_directory, instructExperimentName + "_seed_tasks.xlsx"))
+    
+    def initialise_dataset(self, new_experiment: str = None):
+        self.all_instructions = []
+        self.all_instruction_tokens=[]
+        if new_experiment == "Y":
+            self.convert_excel_to_jsonl()
+            self.print_experiment_details()
+            print('###### initialising experiment ######')
+            print(self.experiment_details_text)
+        
+        elif new_experiment == "N":
+            # Prompt the user for the paths if not a fresh start
+            self.seed_tasks_path = input("Please enter the path to the seed tasks JSONL file: ")
+            self.output_directory = input("Please enter the path to the output directory: ") 
+            
+        try:
+            with open(self.seed_tasks_path, "r") as f:
+                seed_tasks = [json.loads(line) for line in f]
+                self.seed_instruction_data = [task["instruction"] for task in seed_tasks] 
+                print(f"loaded {len(self.seed_instruction_data)} human-written seed instructions")
+        except FileNotFoundError:
+            print(f"Error: The file at {self.seed_tasks_path} was not found.")
+            return
+        except json.JSONDecodeError:
+            print("Error: Could not decode the JSON data in the seed tasks file.")
+            return
+
+        instruct_gen_path = os.path.join(self.output_directory, "regen.json")
+        if os.path.exists(instruct_gen_path):
+            try:
+                with open(instruct_gen_path, 'r') as f:
+                    self.machine_instruction_data = json.load(f)
+                print(f"Loaded {len(self.machine_instruction_data)} machine-generated instructions")
+            except json.JSONDecodeError:
+                print("Error: Could not decode JSON data in regen.json.")
+                return
+            
+        metadata_path = os.path.join(self.output_directory, "regen_with_metadata.json")
+        if os.path.exists(metadata_path):
+            try:
+                with open(instruct_gen_path, 'r') as f:
+                    self.generated_instruction_metadata = json.load(f)
+                #print(f"Loaded {len(self.machine_instruction_data)} machine-generated instructions")
+            except json.JSONDecodeError:
+                print("Error: Could not decode JSON data in regen_with_metadata.json.")
+                return
+                    
+        scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
+        self.all_instructions +=  self.seed_instruction_data + self.machine_instruction_data
+        self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
+        
+
+
+    def print_experiment_details(self) -> None:
+        experiment_details = """
+        ##############################################
+        Experiment [date]_[time]: {dateTime}
+        Number of generated instructions: {numInstructions}
+        Model used: {modelName}
+        Number of in-context examples used: {numPromptInstructions}
+        Number of human in-context examples used: {numPromptInstructions} - {numMachinePrompts}
+        Batch size: {batchSize}
+        Temperature: {temperature}
+        Top_P: {topP}
+        ##############################################
+        Instruction prompt used:
+        {prompt}
+        """
+        self.experiment_details_text = experiment_details.format(dateTime = self.decoded_experiment_args['experiment_name'],
+                                                       numInstructions = self.decoded_experiment_args['num_instructions_to_generate'],
+                                                       modelName = self.decoded_experiment_args['model'],
+                                                       numPromptInstructions = self.decoded_experiment_args['num_prompt_instructions'],
+                                                       numMachinePrompts = self.decoded_experiment_args['num_machine_generated_prompts'],
+                                                       batchSize = self.decoded_experiment_args['request_batch_size'], 
+                                                       temperature = self.decoded_experiment_args['temperature'],
+                                                       topP = self.decoded_experiment_args['top_p'],
+                                                       prompt = INSTRUCT_PROMPT)
+
+
+    def append_results(self, instruct_instructions: List[str], instruct_metadata, evol_instructions: List[str], evol_metadata, accept_percentage: float = 1.0):
+        self.all_instruction_tokens = []
+        
+        #######################
+        
+        instruct_metadata_history = []
+        for instruction, score in zip(instruct_instructions, instruct_metadata):
+            temp_history = {
+                'generated_instruction': instruction,
+                'generation_type': 'self-instruct',
+                'average_similarity_score': score
+            }
+            instruct_metadata_history.append(temp_history)
+        
+        generated_total_instructions = instruct_instructions + evol_instructions
+        generated_total_metadata = instruct_metadata_history + evol_metadata
+        
+        generated_total_data = list(zip(generated_total_instructions, generated_total_metadata))
+        random.shuffle(generated_total_data)
+
+        generated_total_data = random.sample(generated_total_data, int(accept_percentage*len(generated_total_data)))
+        generated_instructions_to_append, generated_metadata_to_append = zip(*generated_total_data)
+
+       
+        scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
+        self.all_instructions += generated_instructions_to_append
+        self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
+        self.generated_instruction_metadata += generated_metadata_to_append
+        self.machine_instruction_data += generated_instructions_to_append
+
+        jdump(self.generated_instruction_metadata, os.path.join(self.output_directory, "regen_with_metadata.json"))
+        
+        jdump(self.machine_instruction_data, os.path.join(self.output_directory, "regen.json"))
+        
+
+def _make_w_io_base(f, mode: str):
+    if not isinstance(f, io.IOBase):
+        f_dirname = os.path.dirname(f)
+        if f_dirname != "":
+            os.makedirs(f_dirname, exist_ok=True)
+        f = open(f, mode=mode)
+    return f
+
+
+def _make_r_io_base(f, mode: str):
+    if not isinstance(f, io.IOBase):
+        f = open(f, mode=mode)
+    return f
+
+
+def jdump(obj, f, mode="w", indent=4, default=str):
+    """Dump a str or dictionary to a file in json format.
+
+    Args:
+        obj: An object to be written.
+        f: A string path to the location on disk.
+        mode: Mode for opening the file.
+        indent: Indent for storing json dictionaries.
+        default: A function to handle non-serializable entries; defaults to `str`.
+    """
+    f = _make_w_io_base(f, mode)
+    if isinstance(obj, (dict, list)):
+        json.dump(obj, f, indent=indent, default=default)
+    elif isinstance(obj, str):
+        f.write(obj)
+    else:
+        raise ValueError(f"Unexpected type: {type(obj)}")
+    f.close()
+
+
+def jload(f, mode="r"):
+    """Load a .json file into a dictionary."""
+    f = _make_r_io_base(f, mode)
+    jdict = json.load(f)
+    f.close()
+    return jdict
