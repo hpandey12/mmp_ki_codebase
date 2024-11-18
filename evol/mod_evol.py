@@ -1,16 +1,8 @@
-import random
-import re
 import asyncio
-import time
-from functools import partial 
-from rouge_score import rouge_scorer
-from concurrent.futures import ThreadPoolExecutor
-
-from typing import List, Dict, Any, Union
+from typing import List, Dict, Any
 from mod_generator import OpenAIGenerator
 from mod_evaluator import FailureDetectorEvaluator
 from mod_database import DataBase
-from mod_prompts import Mutation, ANALYZER_INSTRUCTION_PROMPT, ANALYZER_SYSTEM_PROMPT
 
 
 class Evol:
