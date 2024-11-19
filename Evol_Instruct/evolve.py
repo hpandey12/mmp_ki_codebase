@@ -22,8 +22,8 @@ class Mutation(Enum):
     DEEPEN = 2
     CONCRETIZE = 3
     INCREASE_REASONING = 4
-    COMPLICATE = 5
-    SWITCH_TOPIC = 6
+    #COMPLICATE = 5
+    SWITCH_TOPIC = 5
 
 
 class WizardLM:
@@ -61,11 +61,28 @@ class WizardLM:
         self.min_len_bytes = min_len_chars
         self.max_len_bytes = max_len_chars
         self.prompt_templates = dict()
-        self.prompt_templates['base'] = "generate a new software requirement, the new requirement should be diverse and different from the given requirement.\
-            The requirement should be written in English.\
-            The requirement should be written in a clear and concise manner.\
-            The requirement should be unambiguous and Testable.\
-                "
+        self.prompt_templates['base'] ='''generate a new software requirement, the new requirement should be diverse and different from the given requirement.
+            The requirement should be written in English.
+            The new requirement should be written in a clear and concise manner.
+            The requirement should be unambiguous and Testable.
+            
+            ## GUIDELINES FOR NEW REQUIREMENT ##
+            1. **No Abstract Concepts**: Refrain from incorporating abstract ideas such as "logging," "monitoring," "auditing," or "validation." Instead, focus on specific, measurable actions or conditions.
+            2. **Do Not Overcomplicate**: Avoid overly complex sentences or convoluted logic that could confuse the reader or the tester.
+            3. **Ensure Clarity**: Use straightforward language that can be easily understood. Ensure that the rewritten requirement is brief and to the point. Avoid unnecessary elaboration or repetition of information.
+            4. **Use Explicit Variable Relationships**: Clearly define the relationships between variables without assuming prior knowledge. Specify how one variable affects another in a concrete manner.
+            5. **Avoid Undefined Terms**: Do not introduce terms or variables that have not been clearly defined within the context of the requirement.
+            6. **Be Testable**: Ensure that the requirement can be verified through testing. Each part of the requirement should allow for a clear pass/fail determination. Do not explicitly state how this verification should occur or that each condition should be validated independently.
+            7. **No Emotional Language**: Avoid using language that implies emotional responses or subjective interpretations; focus on factual statements.
+            8. **Do Not Include Implementation Details**: Refrain from specifying how the requirement should be implemented or that updates to variables will be reflected immediately; focus on what needs to be achieved instead.
+            9. **Avoid Assumptions**: Do not make assumptions about user behavior or system state that are not clearly stated in the requirement.
+            10. **Use Explicit Variable Names**: All additions to the requirement must use variable names.
+            11. **Follow Naming Conventions**: Any new variables or conditions introduced should adhere to the naming conventions used in the original requirement.
+            12. **Avoid Qualitative Instructions**: Do not include instructions or comments about how the requirement should be tested, validated, or confirmed. Do not demand that changes to variables be reflected in real time. Focus solely on the requirements themselves without referencing testing methods or expected outcomes.
+            13. **No Testing Instructions**: Avoid instructions about how the requirement should be tested, independently or otherwise. The focus should be on the requirement itself, not the testing process.
+            14. **Assume Real-time Updates**: It should be assumed that any changes to variables will be reflected in real-time, hence this should not be stated explicitly in the requirement.
+
+'''
         #func_dev = "Write in Korean."
         self.prompt_translate = """
 Generate a new diverse software requirement."
@@ -76,47 +93,49 @@ Generate a new diverse software requirement."
 
         self.prompt_templates[Mutation.FRESH_START] = \
             self.prompt_templates['base'] + \
-f"""Rewrite #Given Prompt# by generating a new diverse software requirement and create #New Prompt#.  
+f"""Rewrite #Given Prompt# by generating a new diverse software requirement and create #New Prompt# based on the listed guidelines.  
 
 #Given Prompt#:
 <PROMPT>
 """
 
-        self.prompt_templates[Mutation.COMPLICATE] = \
-            self.prompt_templates['base'] + \
-f"""Rewrite #Given Prompt# to make it slightly more complicated, and create #New Prompt#.  
+        #self.prompt_templates[Mutation.COMPLICATE] = \
+        #    self.prompt_templates['base'] + \
+#f"""Rewrite #Given Prompt# to make it slightly more complicated, and create #New Prompt#.  
 
 #Given Prompt#:
-<PROMPT>
-"""
+#<PROMPT>
+#"""
 
         self.prompt_templates[Mutation.ADD_CONSTRAINTS] = \
             self.prompt_templates['base'] + \
-f"""Add a few more constraints or requirements to #Given Prompt#, and create #New Prompt#.  
+f"""Please add one more constraints/requirements into #Given Prompt# and create #New Prompt# that follows the listed guidelines.  
 
 #Given Prompt#:
 <PROMPT>
 """
+#f"""Add a few more constraints or requirements to #Given Prompt#, and create #New Prompt#.
 
         self.prompt_templates[Mutation.DEEPEN] = \
             self.prompt_templates['base'] + \
-f"""Slightly increase the depth and breadth of #Given Prompt#, and create #New Prompt#.  
+f"""If #Given Prompt# contains inquiries about certain issues, the depth and breadth of the inquiry can be increased to create a #New Prompt#. The created #New Prompt# should follow the listed guidelines.
 
 #Given Prompt#:
 <PROMPT>
 """
+#f"""Slightly increase the depth and breadth of #Given Prompt#, and create #New Prompt#.  
 
         self.prompt_templates[Mutation.CONCRETIZE] = \
             self.prompt_templates['base'] + \
-f"""Make #Given Prompt# slightly more concrete, and create #New Prompt#.  
+f"""Make #Given Prompt# more concrete by replacing general concepts with more specific concepts to create #New Prompt#. The created #New Prompt# should follow the listed guidelines.
 
 #Given Prompt#:
 <PROMPT>
-"""
+"""#Make #Given Prompt# slightly more concrete, and create #New Prompt#. 
 
         self.prompt_templates[Mutation.INCREASE_REASONING] = \
             self.prompt_templates['base'] + \
-f"""If #Given Prompt# can be solved with just a few simple thinking processes, rewrite it to explicitly request multi-step reasoning, and create #New Prompt#.  
+f"""If #Given Prompt# can be solved with just a few simple thinking processes, rewrite it to explicitly request multi-step reasoning, and create #New Prompt#. The created #New Prompt# should follow the listed guidelines.
 
 #Given Prompt#:
 <PROMPT>
@@ -124,7 +143,7 @@ f"""If #Given Prompt# can be solved with just a few simple thinking processes, r
 
         self.prompt_templates[Mutation.SWITCH_TOPIC] = \
             self.prompt_templates['base'] + \
-f"""Rewrite #Given Prompt# by switching the topic, keeping the domain and difficulty level similar, and create #New Prompt#.  
+f"""Rewrite #Given Prompt# by switching the topic, keeping the domain and difficulty level similar, and create #New Prompt#. The created #New Prompt# should follow the listed guidelines.
 
 #Given Prompt#:
 <PROMPT>
@@ -206,11 +225,24 @@ f"""Rewrite #Given Prompt# by switching the topic, keeping the domain and diffic
     def create_answers(self):
         print("Creating answers for %d prompts." % len(self.final_prompts))
         t0 = time.time()
-        answer_prompt = "Write a MATLAB code that when runs builds a Simulink model out of the given software requirement, only write the code.\
-        start with : %Create a new Simulink Model\n\
-        Example of software requirement:the system shall always ensure if ((((stDoorOpen)==(stDoorClosed_C))&((stWindowOpen)==(stWindowClosed_C)))|(((stDoorOpen)==(stDoorLocked_C))&((stWindowOpen)==(stWindowLocked_C)))) then (bLockEngaged) else (!bLockEngaged)\
-        Output: % Create a new Simulink Model\nmodelName = 'LockSystemModel';\nopen_system(new_system(modelName));\n\n% Add blocks to the model\nadd_block('built-in/Constant', [modelName '/stDoorOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stWindowOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stDoorClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stWindowClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stDoorLocked_C'], 'Value', '2');\nadd_block('built-in/Constant', [modelName '/stWindowLocked_C'], 'Value', '2');\n\n% Add a logical block to evaluate the conditions\nadd_block('built-in/LogicalOperator', [modelName '/LogicalOperator'], 'Operator', 'Or');\n\n% Add blocks to represent the conditions\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorLocked'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowLocked'], 'Operator', '==');\n\n% Connect blocks for the first part of the condition\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorClosed/1'); % stDoorOpen == stDoorClosed_C\nadd_line(modelName, 'stDoorClosed_C/1', 'CheckDoorClosed/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowClosed/1'); % stWindowOpen == stWindowClosed_C\nadd_line(modelName, 'stWindowClosed_C/1', 'CheckWindowClosed/2');\n\n% Create second logical operation for locked conditions\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorLocked/1'); % stDoorOpen == stDoorLocked_C\nadd_line(modelName, 'stDoorLocked_C/1', 'CheckDoorLocked/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowLocked/1'); % stWindowOpen == stWindowLocked_C\nadd_line(modelName, 'stWindowLocked_C/1', 'CheckWindowLocked/2');\n\n% Connect from conditions to the logical operator\nadd_line(modelName, 'CheckDoorClosed/1', 'LogicalOperator/1'); % First condition\nadd_line(modelName, 'CheckWindowClosed/1', 'LogicalOperator/1'); % Second condition\nadd_line(modelName, 'CheckDoorLocked/1', 'LogicalOperator/2'); % Third condition\nadd_line(modelName, 'CheckWindowLocked/1', 'LogicalOperator/2'); % Fourth condition\n\n% Add a NOT block to produce !bLockEngaged\nadd_block('built-in/LogicalOperator', [modelName '/NotBlock'], 'Operator', 'Not');\nadd_line(modelName, 'LogicalOperator/1', 'NotBlock/1');\n\n% Add a final logical operator to handle engagement signal\nadd_block('built-in/LogicalOperator', [modelName '/FinalLockEngagement'], 'Operator', 'Or');\nadd_line(modelName, 'LogicalOperator/1', 'FinalLockEngagement/1'); % bLockEngaged condition\nadd_line(modelName, 'NotBlock/1', 'FinalLockEngagement/2'); % !bLockEngaged condition\n\n% Add output block for bLockEngaged\nadd_block('built-in/Out1', [modelName '/bLockEngaged']);\nadd_line(modelName, 'FinalLockEngagement/1', 'bLockEngaged/1');\n\n% Save the model\nsave_system(modelName);\nclose_system(modelName);"
+        answer_prompt = '''
+        Write a MATLAB code that generates the Simulink Model for the corresponding software requirement.
+        
+        ## Example Requirement ##
+        the system shall always ensure if ((((stDoorOpen)==(stDoorClosed_C))&((stWindowOpen)==(stWindowClosed_C)))|(((stDoorOpen)==(stDoorLocked_C))&((stWindowOpen)==(stWindowLocked_C)))) then (bLockEngaged) else (!bLockEngaged)
+        ## Example Output Code##
+        % Create a new Simulink Model\nmodelName = 'LockSystemModel';\nopen_system(new_system(modelName));\n\n% Add blocks to the model\nadd_block('built-in/Constant', [modelName '/stDoorOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stWindowOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stDoorClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stWindowClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stDoorLocked_C'], 'Value', '2');\nadd_block('built-in/Constant', [modelName '/stWindowLocked_C'], 'Value', '2');\n\n% Add a logical block to evaluate the conditions\nadd_block('built-in/LogicalOperator', [modelName '/LogicalOperator'], 'Operator', 'Or');\n\n% Add blocks to represent the conditions\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorLocked'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowLocked'], 'Operator', '==');\n\n% Connect blocks for the first part of the condition\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorClosed/1'); % stDoorOpen == stDoorClosed_C\nadd_line(modelName, 'stDoorClosed_C/1', 'CheckDoorClosed/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowClosed/1'); % stWindowOpen == stWindowClosed_C\nadd_line(modelName, 'stWindowClosed_C/1', 'CheckWindowClosed/2');\n\n% Create second logical operation for locked conditions\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorLocked/1'); % stDoorOpen == stDoorLocked_C\nadd_line(modelName, 'stDoorLocked_C/1', 'CheckDoorLocked/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowLocked/1'); % stWindowOpen == stWindowLocked_C\nadd_line(modelName, 'stWindowLocked_C/1', 'CheckWindowLocked/2');\n\n% Connect from conditions to the logical operator\nadd_line(modelName, 'CheckDoorClosed/1', 'LogicalOperator/1'); % First condition\nadd_line(modelName, 'CheckWindowClosed/1', 'LogicalOperator/1'); % Second condition\nadd_line(modelName, 'CheckDoorLocked/1', 'LogicalOperator/2'); % Third condition\nadd_line(modelName, 'CheckWindowLocked/1', 'LogicalOperator/2'); % Fourth condition\n\n% Add a NOT block to produce !bLockEngaged\nadd_block('built-in/LogicalOperator', [modelName '/NotBlock'], 'Operator', 'Not');\nadd_line(modelName, 'LogicalOperator/1', 'NotBlock/1');\n\n% Add a final logical operator to handle engagement signal\nadd_block('built-in/LogicalOperator', [modelName '/FinalLockEngagement'], 'Operator', 'Or');\nadd_line(modelName, 'LogicalOperator/1', 'FinalLockEngagement/1'); % bLockEngaged condition\nadd_line(modelName, 'NotBlock/1', 'FinalLockEngagement/2'); % !bLockEngaged condition\n\n% Add output block for bLockEngaged\nadd_block('built-in/Out1', [modelName '/bLockEngaged']);\nadd_line(modelName, 'FinalLockEngagement/1', 'bLockEngaged/1');\n\n% Save the model\nsave_system(modelName);\nclose_system(modelName);"
+        
+        ## Example Requirement ##
+        when (!bRlvCompRx) the system shall always satisfy stTqRgnBrkActInvld = stRgnBrkNotIni_C\nelse the system shall always satisfy if (bRgnBrkDiReq) then stTqRgnBrkActInvld = stRgnBrkFlt_C and if not then stTqRgnBrkActInvld = stRgnBrkNorm_C
+        ## Example Output Code##
+        %Create a new Simulink Model\nmodel_name = 'RgnTqAct';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bRlvCompRx']);\nadd_block('simulink/Sources/In1', [model_name '/bRgnBrkDiReq']);\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkNotIni_C'], 'Value', '-1');\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkFlt_C'], 'Value', '99');\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkNorm_C'], 'Value', '5');\nadd_block('simulink/Sinks/Out1', [model_name '/stTqRgnBrkActInvld']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/NOT1'], 'Operator', 'NOT');\n\n%Add Lines\nadd_line(model_name, 'bRgnBrkDiReq/1', 'Switch1/2');\nadd_line(model_name, 'stRgnBrkFlt_C/1', 'Switch1/1');\nadd_line(model_name, 'stRgnBrkNorm_C/1', 'Switch1/3');\nadd_line(model_name, 'bRlvCompRx/1', 'NOT1/1');\nadd_line(model_name, 'NOT1/1', 'Switch2/2');\nadd_line(model_name, 'stRgnBrkNotIni_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'stTqRgnBrkActInvld/1');\n\n%Arrange System\nSimulink.BlockDiagram.arrangeSystem(model_name);
 
+        ## Example Requirement ##
+        When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+        ## Example Output Code##
+        %Create a new Simulink Model\nmodel_name = 'BrkPedlInvldEvln';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bBrkCylInvld']);\nadd_block('simulink/Sources/In1', [model_name, '/bBrkPedlSenInvld']);\nadd_block('simulink/Sources/In1', [model_name, '/bBrkPrsPercCalcn']);\nadd_block('simulink/Sources/In1', [model_name, '/bDeactvtBrkPedlInvldDet']);\nadd_block('simulink/Sources/Constant', [model_name '/uDeactvtBrkPedlInvld_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bBrkPedlInvld']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\n\n%Add lines\nadd_line(model_name, 'bBrkPrsPercCalcn/1', 'Switch1/2');\nadd_line(model_name, 'bBrkCylInvld/1', 'Switch1/1');\nadd_line(model_name, 'bBrkPedlSenInvld/1', 'Switch1/3');\nadd_line(model_name, 'bDeactvtBrkPedlInvldDet/1', 'Switch2/2');\nadd_line(model_name, 'uDeactvtBrkPedlInvld_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'bBrkPedlInvld/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);
+        '''
         modified_prompts = [answer_prompt + "\n" + prompt for prompt in self.final_prompts]
         ds = self.convert_list_to_dataset(modified_prompts)
         self.final_answers = self.llm_pipeline(ds['train'])
@@ -309,7 +341,7 @@ Answer with 'Equal' or 'Not Equal'. No need to explain the reason.""" % (before,
 class ChatGPTPipeline:
     def __init__(self, model):
         self.model = model
-        os.environ["OPENAI_API_KEY"] = ""
+        os.environ["OPENAI_API_KEY"] = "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"
         
     def __call__(self, dataset):
         ret = []
@@ -414,7 +446,7 @@ if __name__ == "__main__":
     parser.add_argument("--num_rows", type=int, default=4)
     parser.add_argument("--min_len_chars", type=int, default=32)
     parser.add_argument("--max_len_chars", type=int, default=2048)
-    parser.add_argument("--openai_model", type=str, default="gpt-4o-mini")
+    parser.add_argument("--openai_model", type=str, default="gpt-4o")
     
     args = parser.parse_args()
 

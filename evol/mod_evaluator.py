@@ -43,6 +43,20 @@ class FailureDetectorEvaluator(BaseEvaluator):
         failure_future = self.executor.submit(self.is_failure, response)
         failures = failure_future.result()
         return float(failures)
+    
+#'''def change_approved(self, before, after):
+        #if before == after:
+        #    return False, "same"
+#        if after.count('\n') > after.count(" ") * 2:
+#            return False, "too many lines"
+#        if after.count('\n') == after.count("- ") > 10:
+#            return False, "too many items"
+#        if self.prompt_templates['base'] and self.prompt_templates['base'] in after:
+#            return False, "prompt leaked 1"
+#        if "#New Prompt#" in after:
+#            return False, "prompt leaked 2"
+#        if "new prompt" in after.lower():
+#            return False, "prompt leaked 3"'''
 
     async def initial_evaluate(self, responses: List[str]) ->  List[bool]:
         if self.executor is None or self.executor._shutdown:

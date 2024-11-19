@@ -66,10 +66,7 @@ Key parameters are defined at the beginning of the script:
 ## Usage
 1. Configure the experiment and LLM settings at the top of the script.
 2. Ensure the seed tasks file (`seed_tasks.xlsx`) exists at the specified path.
-3. Run the script:
-   ```bash
-   python script_name.py
-   ```
+3. Run the script using test_instruckt.ipynb
 4. Monitor progress via the command-line output and `tqdm` progress bar.
 
 ### Example Workflow

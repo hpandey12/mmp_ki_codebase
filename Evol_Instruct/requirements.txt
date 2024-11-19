@@ -13,3 +13,6 @@ aspose-cells
 pandas
 openpyxl
 tiktoken
+datasets
+markdown
+bs4

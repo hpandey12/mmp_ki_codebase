@@ -9,7 +9,7 @@ class BaseEvolver(ABC):
 import asyncio
 import numpy
 from typing import List, Dict, Any
-from mod_prompts import Mutation, EVOLVE_PROMPT
+from mod_prompts import Mutation, EVOLVE_PROMPT, EVOLVE_SYSTEM_PROMPT
 from mod_generator import BaseGenerator
 
 class Evolver(BaseEvolver):
@@ -30,7 +30,7 @@ class Evolver(BaseEvolver):
             _, evol_prompt = self.evolution_instruction_generation(instruction)
         else:
             evol_prompt = evolving_method
-        return await self.generator.agenerate(evol_prompt)
+        return await self.generator.agenerate(prompt= evol_prompt, system_prompt= EVOLVE_SYSTEM_PROMPT)
     
     
     def evolve(self, instruction: str, evolving_method: str = None, n: int = 1) -> List[str]:
