@@ -193,6 +193,10 @@ class DataBase:
         scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
         self.all_instructions += generated_instructions_to_append
         self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
+        
+        for id, metadata in enumerate(generated_metadata_to_append):
+            metadata['idx'] = id
+
         self.generated_instruction_metadata += generated_metadata_to_append
         self.machine_instruction_data += generated_instructions_to_append
 

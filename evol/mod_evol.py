@@ -1,4 +1,5 @@
 import asyncio
+import random
 from typing import List, Dict, Any
 from mod_generator import OpenAIGenerator
 from mod_evaluator import FailureDetectorEvaluator
@@ -100,6 +101,27 @@ class Evol:
 
 
 
+
+    async def evolve_fusion_async(self, instruction_list: List[str], num_fusions: int = 5):
+        fusion_metadata = []
+        fusion_responses = []
+        async def fuse_single(instruction_list: List[str]):
+            response = await self.components['evolver'].evolve_fusion(instruction_list= instruction_list)
+            metadata = {
+                'generated_instruction': response,
+                'generation_type': 'fusion',
+                'original_instruction': instruction_list,
+            }
+            return metadata, response
+
+        for id in range(num_fusions):
+            temp_inst_list = random.sample(instruction_list, 2)
+            metadata, response = await fuse_single(instruction_list= temp_inst_list)
+            fusion_metadata.append(metadata)
+            fusion_responses.append(response)
+        
+        return fusion_metadata, fusion_responses
+        
     async def evaluate_batch_async(self, original_instruction_data: DataBase, evolved_instructions: List[str], eval_type: str = 'rouge', threshold_score: float = 0.45):
         initial_filtered_list = []
         #initial_filtered_list = evolved_instructions

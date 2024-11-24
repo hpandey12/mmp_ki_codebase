@@ -6,17 +6,19 @@ class Mutation(Enum):
     CONCRETIZE =  f"""Make #Instruction# slightly more concrete, and create a **New Instruction**"""
     DEEPEN = f"""If #Instructiont# contains inquiries about certain issues, the depth and breadth of the inquiry can be increased to create a **New Instruction**"""
     
-FUSION_FUSION_AA = f"""
+FUSION_FUSION_AA = """
 Your task is to act as a Prompt Fusion Specialist. Your objective is to merge #Given Prompt 1# and #Given Prompt 2# into a single, cohesive #Fused Prompt#. This new prompt should:
 1. Integrate the content from both #Given Prompt 1# and #Given Prompt 2#.
 2. Maintain a similar length and complexity level as the original prompts.
 3. Be coherent and solvable, incorporating elements from both prompts in a balanced way.
 4. In cases where the original prompts specify different programming languages, choose only one for the #Fused Prompt#.
 If the resulting #Fused Prompt# is not logically coherent or solvable, simply respond with ’INVALID PROMPT’.
-#Given Prompt 1#:
-<Here is Instruction 1>
-#Given Prompt 2#:
-<Here is Instruction 2>
+#Instruction 1#:
+{instruction1}
+
+#Instruction 2#:
+{instruction2}
+
 #Fused Prompt#:
 """
 
