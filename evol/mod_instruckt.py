@@ -1,9 +1,6 @@
 import random
 import re
 import asyncio
-
-
-
 from typing import List, Any, Dict, Tuple
 from mod_generator import OpenAIGenerator
 from mod_evaluator import FailureDetectorEvaluator
@@ -66,7 +63,6 @@ class Instruckt:
         #print("length of list of initial generated instructions: " + str(len(instruction_data)))
         instruction_database.buffer_instruction_data = processed_results
         return metadata, processed_results
-
        
 
    

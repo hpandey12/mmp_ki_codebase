@@ -66,7 +66,6 @@ Second prompt: {response}
 How similar are the two prompts? No need to explain the reason.
 """
 
-
 INSTRUCT_PROMPT = """
 ### Instruction ### 
 Your task is to generate requirements describing a function.
@@ -86,3 +85,28 @@ Your task is to generate requirements describing a function.
 ####################
 Generate {num_generations} new requirements.
 """
+
+OUTPUT_GENERATION_PROMPT = '''
+Write a MATLAB code that generates the Simulink Model for the corresponding software requirement.
+
+## Example Requirement ##
+the system shall always ensure if ((((stDoorOpen)==(stDoorClosed_C))&((stWindowOpen)==(stWindowClosed_C)))|(((stDoorOpen)==(stDoorLocked_C))&((stWindowOpen)==(stWindowLocked_C)))) then (bLockEngaged) else (!bLockEngaged)
+## Example Output Code##
+% Create a new Simulink Model\nmodelName = 'LockSystemModel';\nopen_system(new_system(modelName));\n\n% Add blocks to the model\nadd_block('built-in/Constant', [modelName '/stDoorOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stWindowOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stDoorClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stWindowClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stDoorLocked_C'], 'Value', '2');\nadd_block('built-in/Constant', [modelName '/stWindowLocked_C'], 'Value', '2');\n\n% Add a logical block to evaluate the conditions\nadd_block('built-in/LogicalOperator', [modelName '/LogicalOperator'], 'Operator', 'Or');\n\n% Add blocks to represent the conditions\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorLocked'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowLocked'], 'Operator', '==');\n\n% Connect blocks for the first part of the condition\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorClosed/1'); % stDoorOpen == stDoorClosed_C\nadd_line(modelName, 'stDoorClosed_C/1', 'CheckDoorClosed/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowClosed/1'); % stWindowOpen == stWindowClosed_C\nadd_line(modelName, 'stWindowClosed_C/1', 'CheckWindowClosed/2');\n\n% Create second logical operation for locked conditions\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorLocked/1'); % stDoorOpen == stDoorLocked_C\nadd_line(modelName, 'stDoorLocked_C/1', 'CheckDoorLocked/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowLocked/1'); % stWindowOpen == stWindowLocked_C\nadd_line(modelName, 'stWindowLocked_C/1', 'CheckWindowLocked/2');\n\n% Connect from conditions to the logical operator\nadd_line(modelName, 'CheckDoorClosed/1', 'LogicalOperator/1'); % First condition\nadd_line(modelName, 'CheckWindowClosed/1', 'LogicalOperator/1'); % Second condition\nadd_line(modelName, 'CheckDoorLocked/1', 'LogicalOperator/2'); % Third condition\nadd_line(modelName, 'CheckWindowLocked/1', 'LogicalOperator/2'); % Fourth condition\n\n% Add a NOT block to produce !bLockEngaged\nadd_block('built-in/LogicalOperator', [modelName '/NotBlock'], 'Operator', 'Not');\nadd_line(modelName, 'LogicalOperator/1', 'NotBlock/1');\n\n% Add a final logical operator to handle engagement signal\nadd_block('built-in/LogicalOperator', [modelName '/FinalLockEngagement'], 'Operator', 'Or');\nadd_line(modelName, 'LogicalOperator/1', 'FinalLockEngagement/1'); % bLockEngaged condition\nadd_line(modelName, 'NotBlock/1', 'FinalLockEngagement/2'); % !bLockEngaged condition\n\n% Add output block for bLockEngaged\nadd_block('built-in/Out1', [modelName '/bLockEngaged']);\nadd_line(modelName, 'FinalLockEngagement/1', 'bLockEngaged/1');\n\n% Save the model\nsave_system(modelName);\nclose_system(modelName);"
+
+## Example Requirement ##
+when (!bRlvCompRx) the system shall always satisfy stTqRgnBrkActInvld = stRgnBrkNotIni_C\nelse the system shall always satisfy if (bRgnBrkDiReq) then stTqRgnBrkActInvld = stRgnBrkFlt_C and if not then stTqRgnBrkActInvld = stRgnBrkNorm_C
+## Example Output Code##
+%Create a new Simulink Model\nmodel_name = 'RgnTqAct';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bRlvCompRx']);\nadd_block('simulink/Sources/In1', [model_name '/bRgnBrkDiReq']);\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkNotIni_C'], 'Value', '-1');\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkFlt_C'], 'Value', '99');\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkNorm_C'], 'Value', '5');\nadd_block('simulink/Sinks/Out1', [model_name '/stTqRgnBrkActInvld']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/NOT1'], 'Operator', 'NOT');\n\n%Add Lines\nadd_line(model_name, 'bRgnBrkDiReq/1', 'Switch1/2');\nadd_line(model_name, 'stRgnBrkFlt_C/1', 'Switch1/1');\nadd_line(model_name, 'stRgnBrkNorm_C/1', 'Switch1/3');\nadd_line(model_name, 'bRlvCompRx/1', 'NOT1/1');\nadd_line(model_name, 'NOT1/1', 'Switch2/2');\nadd_line(model_name, 'stRgnBrkNotIni_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'stTqRgnBrkActInvld/1');\n\n%Arrange System\nSimulink.BlockDiagram.arrangeSystem(model_name);
+
+## Example Requirement ##
+When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+## Example Output Code##
+%Create a new Simulink Model\nmodel_name = 'BrkPedlInvldEvln';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bBrkCylInvld']);\nadd_block('simulink/Sources/In1', [model_name, '/bBrkPedlSenInvld']);\nadd_block('simulink/Sources/In1', [model_name, '/bBrkPrsPercCalcn']);\nadd_block('simulink/Sources/In1', [model_name, '/bDeactvtBrkPedlInvldDet']);\nadd_block('simulink/Sources/Constant', [model_name '/uDeactvtBrkPedlInvld_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bBrkPedlInvld']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\n\n%Add lines\nadd_line(model_name, 'bBrkPrsPercCalcn/1', 'Switch1/2');\nadd_line(model_name, 'bBrkCylInvld/1', 'Switch1/1');\nadd_line(model_name, 'bBrkPedlSenInvld/1', 'Switch1/3');\nadd_line(model_name, 'bDeactvtBrkPedlInvldDet/1', 'Switch2/2');\nadd_line(model_name, 'uDeactvtBrkPedlInvld_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'bBrkPedlInvld/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);
+
+#REQUIREMENT#
+{instruction}
+
+Only generate the output in the given ## Example Output Code ## and nothing else.
+#OUTPUT CODE#
+'''

@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Optional, Sequence
 import openai
 from openai import OpenAI, AsyncOpenAI
-from mod_database import OpenAIDecodingArguments
+from mod_dataclasses import OpenAIDecodingArguments
 
 class BaseGenerator(ABC):
     @abstractmethod
@@ -47,7 +47,6 @@ class OpenAIGenerator(BaseGenerator):
                     {"role": "user", "content": prompt}
                 ],
                 **shared_kwargs)
-            # print(response.choices[0].message.content) # For Debuging
             return response.choices[0].message.content
-        except:
-            return 'error'
+        except Exception as e:
+            return f"## Error ## {e}"

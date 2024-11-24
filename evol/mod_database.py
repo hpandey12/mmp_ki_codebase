@@ -7,43 +7,21 @@ import json
 import pandas
 import random
 import io
+import asyncio
 from rouge_score import rouge_scorer
 from datetime import datetime
-from mod_prompts import INSTRUCT_PROMPT
+from mod_dataclasses import ExperimentDecodingArguments, OpenAIDecodingArguments
+from mod_generator import OpenAIGenerator
+from mod_prompts import INSTRUCT_PROMPT, OUTPUT_GENERATION_PROMPT
 
-@dataclasses.dataclass
-class ExperimentDecodingArguments(object):
-    experiment_name: str = None
-    xlsx_path: str = None
-    num_instructions_to_generate: int = None
-    num_prompt_instructions: int = 4
-    num_machine_generated_prompts: int = 2
-    request_batch_size: int = 3
-    request_batch_response: int = 5
-    num_cpus: int = 8
-    model: str = 'gpt-4o-mini'
-    temperature: float = 0.7
-    top_p: float = 1
-    n: int = 1 # the number of chat completion choices to generate for each input message
-    max_completion_tokens: int = 4096  # hard-code to maximize the length. the requests will be automatically adjusted
 
-@dataclasses.dataclass
-class OpenAIDecodingArguments(object):
-    model: str = 'gpt-4o-mini'
-    max_completion_tokens: int = 4096
-    temperature: float = 0.7
-    top_p: float = 1.0
-    n: int = 1 # the number of chat completion choices to generate for each input message
-    stream: bool = False
-    stop: Optional[Sequence[str]] = None
-    logprobs: Optional[int] = None
-    
 class DataBase:
-    def __init__(self, experiment_args: ExperimentDecodingArguments, llm_args: OpenAIDecodingArguments):
+    def __init__(self, experiment_args: ExperimentDecodingArguments, llm_args: OpenAIDecodingArguments, components: Dict[str, Any]):
         self.decoded_experiment_args = {
                     **experiment_args.__dict__,
                     **llm_args.__dict__
         }
+        self.components = components
         self.experiment_details_text = None
         self.output_directory = None
         self.seed_tasks_path = None
@@ -166,7 +144,7 @@ class DataBase:
                                                        prompt = INSTRUCT_PROMPT)
 
 
-    def append_results(self, instruct_instructions: List[str], instruct_metadata, evol_instructions: List[str], evol_metadata, accept_percentage: float = 1.0):
+    async def append_results(self, instruct_instructions: List[str], instruct_metadata, evol_instructions: List[str], evol_metadata, accept_percentage: float = 1.0):
         self.all_instruction_tokens = []
         
         #######################
@@ -193,17 +171,27 @@ class DataBase:
         scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
         self.all_instructions += generated_instructions_to_append
         self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
+        self.machine_instruction_data += generated_instructions_to_append
+        jdump(self.machine_instruction_data, os.path.join(self.output_directory, "regen.json"))
+
+        async def generate_single(prompt: str) -> str:
+            return await self.components['generator'].agenerate(prompt)
         
         for id, metadata in enumerate(generated_metadata_to_append):
-            metadata['idx'] = id
-
+            metadata['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
+            #print(id)
+            #generated_instruction = metadata['generated_instruction']
+    
+            #metadata['generated_output'] = response
+            #jdump(metadata, os.path.join(self.output_directory, "regen_with_metadata.json"))
+        
+        tasks = [generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(instruction= metadata['generated_instruction'])) for metadata in generated_metadata_to_append]
+        responses = await asyncio.gather(*tasks)
+        for response, metadata in zip(responses, generated_metadata_to_append):
+            metadata['generated_output'] = response
         self.generated_instruction_metadata += generated_metadata_to_append
-        self.machine_instruction_data += generated_instructions_to_append
-
         jdump(self.generated_instruction_metadata, os.path.join(self.output_directory, "regen_with_metadata.json"))
-        
-        jdump(self.machine_instruction_data, os.path.join(self.output_directory, "regen.json"))
-        
+
 
 def _make_w_io_base(f, mode: str):
     if not isinstance(f, io.IOBase):
