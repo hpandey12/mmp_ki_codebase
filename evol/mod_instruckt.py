@@ -58,12 +58,20 @@ class Instruckt:
             if not is_valid:
                 processed_instruction_data.append(response)
 
-        #instruction_data = responses
-        metadata, processed_results = await self.components['evaluator'].evaluate(instruction_data= instruction_database, responses= processed_instruction_data, eval_type= 'rouge')
-        #print("length of list of initial generated instructions: " + str(len(instruction_data)))
+        processed_metadata, processed_results = await self.components['evaluator'].evaluate(instruction_data= instruction_database, responses= processed_instruction_data, eval_type= 'rouge')
+        
+        metadata = []
+        for instruction, score in zip(processed_results, processed_metadata):
+            temp_history = {
+                'generated_instruction': instruction,
+                'generation_type': 'self-instruct',
+                'average_similarity_score': score
+            }
+            metadata.append(temp_history)
         instruction_database.buffer_instruction_data = processed_results
         return metadata, processed_results
-       
+        
+   
 
    
     

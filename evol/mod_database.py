@@ -24,6 +24,7 @@ class DataBase:
         self.components = components
         self.experiment_details_text = None
         self.output_directory = None
+        self.output_write_directory = None  ### If answers should be written somewhere else
         self.seed_tasks_path = None
         self.seed_instruction_data = []
         self.evolution_instruction_data = []
@@ -66,20 +67,36 @@ class DataBase:
         self.seed_tasks_path = output_file_path
         shutil.copy2("seed_tasks.xlsx", os.path.join(self.output_directory, instructExperimentName + "_seed_tasks.xlsx"))
     
-    def initialise_dataset(self, new_experiment: str = None):
+    def initialise_dataset(self, new_experiment: str = None, create_new_output_directory: str = None):
         self.all_instructions = []
         self.all_instruction_tokens=[]
-        if new_experiment == "Y":
+        
+        if new_experiment == "Y" and create_new_output_directory == None:
             self.convert_excel_to_jsonl()
             self.print_experiment_details()
             print('###### initialising experiment ######')
             print(self.experiment_details_text)
+            self.output_write_directory = self.output_directory
         
-        elif new_experiment == "N":
+        elif new_experiment == "Y" and create_new_output_directory == "N":
+            self.convert_excel_to_jsonl()
+            self.print_experiment_details()
+            print('###### initialising experiment ######')
+            print(self.experiment_details_text)
+            self.output_write_directory = self.output_directory
+    
+        elif new_experiment == "N" and create_new_output_directory == "N":
             # Prompt the user for the paths if not a fresh start
             self.seed_tasks_path = input("Please enter the path to the seed tasks JSONL file: ")
-            self.output_directory = input("Please enter the path to the output directory: ") 
-            
+            self.output_directory = input("Please enter the path to the directory with the regen files: ") 
+            self.output_write_directory = self.output_directory
+
+        elif new_experiment == "N" and create_new_output_directory == "Y":
+            # Prompt the user for the paths if not a fresh start
+            self.seed_tasks_path = input("Please enter the path to the seed tasks JSONL file: ")
+            self.output_directory = input("Please enter the path to the directory with the regen files: ") 
+            self.output_write_directory = input("Please enter the path to the output directory: ")   
+
         try:
             with open(self.seed_tasks_path, "r") as f:
                 seed_tasks = [json.loads(line) for line in f]
@@ -144,22 +161,32 @@ class DataBase:
                                                        prompt = INSTRUCT_PROMPT)
 
 
-    async def append_results(self, instruct_instructions: List[str], instruct_metadata, evol_instructions: List[str], evol_metadata, accept_percentage: float = 1.0):
+    async def append_results(self, instruct_instructions: List[str] = None, instruct_metadata = None, evol_instructions: List[str] = None, evol_metadata = None, accept_percentage: float = 1.0):
         self.all_instruction_tokens = []
-        
+        instruct_check = 0
+        evol_check = 0
         #######################
+        if instruct_instructions and instruct_metadata:
+            instruct_check = 1
         
-        instruct_metadata_history = []
-        for instruction, score in zip(instruct_instructions, instruct_metadata):
-            temp_history = {
-                'generated_instruction': instruction,
-                'generation_type': 'self-instruct',
-                'average_similarity_score': score
-            }
-            instruct_metadata_history.append(temp_history)
+        if evol_instructions and evol_metadata:
+            evol_check = 1
         
-        generated_total_instructions = instruct_instructions + evol_instructions
-        generated_total_metadata = instruct_metadata_history + evol_metadata
+        if instruct_check == 1:
+            if evol_check == 1:
+                generated_total_instructions = instruct_instructions + evol_instructions
+                generated_total_metadata = instruct_metadata + evol_metadata
+            elif evol_check == 0:
+                generated_total_instructions = instruct_instructions
+                generated_total_metadata = instruct_metadata
+        
+        elif instruct_check == 0:
+            if evol_check == 1:
+                generated_total_instructions = evol_instructions
+                generated_total_metadata = evol_metadata
+            elif evol_check == 0:
+                generated_instructions_to_append = []
+                generated_metadata_to_append = []
         
         generated_total_data = list(zip(generated_total_instructions, generated_total_metadata))
         random.shuffle(generated_total_data)
@@ -172,25 +199,21 @@ class DataBase:
         self.all_instructions += generated_instructions_to_append
         self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
         self.machine_instruction_data += generated_instructions_to_append
-        jdump(self.machine_instruction_data, os.path.join(self.output_directory, "regen.json"))
+        jdump(self.machine_instruction_data, os.path.join(self.output_write_directory, "regen.json"))
 
         async def generate_single(prompt: str) -> str:
             return await self.components['generator'].agenerate(prompt)
         
         for id, metadata in enumerate(generated_metadata_to_append):
             metadata['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
-            #print(id)
-            #generated_instruction = metadata['generated_instruction']
-    
-            #metadata['generated_output'] = response
-            #jdump(metadata, os.path.join(self.output_directory, "regen_with_metadata.json"))
+      
         
         tasks = [generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(instruction= metadata['generated_instruction'])) for metadata in generated_metadata_to_append]
         responses = await asyncio.gather(*tasks)
         for response, metadata in zip(responses, generated_metadata_to_append):
             metadata['generated_output'] = response
         self.generated_instruction_metadata += generated_metadata_to_append
-        jdump(self.generated_instruction_metadata, os.path.join(self.output_directory, "regen_with_metadata.json"))
+        jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen_with_metadata.json"))
 
 
 def _make_w_io_base(f, mode: str):

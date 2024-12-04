@@ -9,6 +9,20 @@ from mod_database import DataBase
 class Evol:
     def __init__(self, components: Dict[str, Any]):
         self.components = components
+    
+    def initialise_batch(self, database: DataBase) -> List[Any]:
+        batch_inputs = []
+        for _ in range(database.decoded_experiment_args['request_batch_size']):
+            instructions = random.sample(database.machine_instruction_data, min(int(database.decoded_experiment_args['num_machine_generated_prompts']), len(database.machine_instruction_data)))
+            instructions += random.sample(database.seed_instruction_data, int(database.decoded_experiment_args['num_prompt_instructions']) - len(instructions))
+
+            random.shuffle(instructions)
+            batch_inputs.append(instructions)
+        
+        instruction_list = []
+        for b in batch_inputs:
+            [instruction_list.append(instruction) for instruction in b]
+        return instruction_list
 
     async def evolve_batch_async(self, instruction_list: List[str], evolving_method: List[str] = None, evol_epochs: int = 2, evol_type: str = "DEPTH"):
         results = []
@@ -100,8 +114,6 @@ class Evol:
         return history, results
 
 
-
-
     async def evolve_fusion_async(self, instruction_list: List[str], num_fusions: int = 5):
         fusion_metadata = []
         fusion_responses = []
@@ -122,7 +134,7 @@ class Evol:
         
         return fusion_metadata, fusion_responses
         
-    async def evaluate_batch_async(self, original_instruction_data: DataBase, evolved_instructions: List[str], eval_type: str = 'rouge', threshold_score: float = 0.45):
+    async def post_process_batch_response_async(self, original_instruction_data: DataBase, evolved_instructions: List[str], evol_metadata_history, eval_type: str = 'rouge', threshold_score: float = 0.45):
         initial_filtered_list = []
         #initial_filtered_list = evolved_instructions
         original_instructions = original_instruction_data.buffer_instruction_data
@@ -144,7 +156,17 @@ class Evol:
             return resultants
 
         elif eval_type == 'rouge':
-            metadata, processed_results = await self.components['evaluator'].evaluate(instruction_data= original_instruction_data, responses= initial_filtered_list, eval_type= 'rouge')
+            processed_metadata, processed_results = await self.components['evaluator'].evaluate(instruction_data= original_instruction_data, responses= initial_filtered_list, eval_type= 'rouge')
             #print("length of list of initial generated instructions: " + str(len(instruction_data)))
         
+        metadata = []
+        for metadatum in zip(evol_metadata_history, processed_metadata):
+            if len(metadatum) == 2:
+                evol_history, score = metadatum
+                temp_dict = {'average_similarity_score': score}
+                if evol_history["generated_instruction"] in processed_results:
+                    metadata.append({**evol_history, **temp_dict})
+            else:
+                print(f"Unexpected entry format: {metadatum}")
+
         return metadata, processed_results
