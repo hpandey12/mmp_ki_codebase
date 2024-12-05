@@ -67,7 +67,7 @@ class DataBase:
         self.seed_tasks_path = output_file_path
         shutil.copy2("seed_tasks.xlsx", os.path.join(self.output_directory, instructExperimentName + "_seed_tasks.xlsx"))
     
-    def initialise_dataset(self, new_experiment: str = None, create_new_output_directory: str = None):
+    def initialise_dataset(self, new_experiment: str = None, create_new_output_directory: str = None, input_data_directory: str = None):
         self.all_instructions = []
         self.all_instruction_tokens=[]
         
@@ -87,15 +87,18 @@ class DataBase:
     
         elif new_experiment == "N" and create_new_output_directory == "N":
             # Prompt the user for the paths if not a fresh start
-            self.seed_tasks_path = input("Please enter the path to the seed tasks JSONL file: ")
-            self.output_directory = input("Please enter the path to the directory with the regen files: ") 
+            self.output_directory = input_data_directory
+            self.seed_tasks_path = os.path.join(self.output_directory, 'seed_tasks.jsonl')
             self.output_write_directory = self.output_directory
 
         elif new_experiment == "N" and create_new_output_directory == "Y":
             # Prompt the user for the paths if not a fresh start
-            self.seed_tasks_path = input("Please enter the path to the seed tasks JSONL file: ")
-            self.output_directory = input("Please enter the path to the directory with the regen files: ") 
-            self.output_write_directory = input("Please enter the path to the output directory: ")   
+            self.output_directory = input_data_directory
+            self.seed_tasks_path = os.path.join(self.output_directory, 'seed_tasks.jsonl')
+            self.output_write_directory = os.path.join(os.getcwd(), self.decoded_experiment_args['experiment_name'])  
+            if not os.path.exists(self.output_write_directory):
+                os.makedirs(self.output_write_directory)
+            shutil.copy2(os.path.join(self.output_directory, 'seed_tasks.jsonl'), os.path.join(self.output_write_directory, "seed_tasks.jsonl")) 
 
         try:
             with open(self.seed_tasks_path, "r") as f:
@@ -172,48 +175,50 @@ class DataBase:
         if evol_instructions and evol_metadata:
             evol_check = 1
         
-        if instruct_check == 1:
-            if evol_check == 1:
-                generated_total_instructions = instruct_instructions + evol_instructions
-                generated_total_metadata = instruct_metadata + evol_metadata
-            elif evol_check == 0:
-                generated_total_instructions = instruct_instructions
-                generated_total_metadata = instruct_metadata
+        if instruct_check == 0 and evol_check == 0:
+                return None
         
-        elif instruct_check == 0:
-            if evol_check == 1:
-                generated_total_instructions = evol_instructions
-                generated_total_metadata = evol_metadata
-            elif evol_check == 0:
-                generated_instructions_to_append = []
-                generated_metadata_to_append = []
-        
-        generated_total_data = list(zip(generated_total_instructions, generated_total_metadata))
-        random.shuffle(generated_total_data)
+        else:
+            if instruct_check == 1:
+                if evol_check == 1:
+                    generated_total_instructions = instruct_instructions + evol_instructions
+                    generated_total_metadata = instruct_metadata + evol_metadata
+                elif evol_check == 0:
+                    generated_total_instructions = instruct_instructions
+                    generated_total_metadata = instruct_metadata
+            
+            if instruct_check == 0:
+                if evol_check == 1:
+                    generated_total_instructions = evol_instructions
+                    generated_total_metadata = evol_metadata
+            
+            
+            generated_total_data = list(zip(generated_total_instructions, generated_total_metadata))
+            random.shuffle(generated_total_data)
 
-        generated_total_data = random.sample(generated_total_data, int(accept_percentage*len(generated_total_data)))
-        generated_instructions_to_append, generated_metadata_to_append = zip(*generated_total_data)
+            generated_total_data = random.sample(generated_total_data, int(accept_percentage*len(generated_total_data)))
+            generated_instructions_to_append, generated_metadata_to_append = zip(*generated_total_data)
 
-       
-        scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
-        self.all_instructions += generated_instructions_to_append
-        self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
-        self.machine_instruction_data += generated_instructions_to_append
-        jdump(self.machine_instruction_data, os.path.join(self.output_write_directory, "regen.json"))
+        
+            scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
+            self.all_instructions += generated_instructions_to_append
+            self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
+            self.machine_instruction_data += generated_instructions_to_append
+            jdump(self.machine_instruction_data, os.path.join(self.output_write_directory, "regen.json"))
 
-        async def generate_single(prompt: str) -> str:
-            return await self.components['generator'].agenerate(prompt)
+            async def generate_single(prompt: str) -> str:
+                return await self.components['generator'].agenerate(prompt)
+            
+            for id, metadata in enumerate(generated_metadata_to_append):
+                metadata['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
         
-        for id, metadata in enumerate(generated_metadata_to_append):
-            metadata['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
-      
-        
-        tasks = [generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(instruction= metadata['generated_instruction'])) for metadata in generated_metadata_to_append]
-        responses = await asyncio.gather(*tasks)
-        for response, metadata in zip(responses, generated_metadata_to_append):
-            metadata['generated_output'] = response
-        self.generated_instruction_metadata += generated_metadata_to_append
-        jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen_with_metadata.json"))
+            
+            tasks = [generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(instruction= metadata['generated_instruction'])) for metadata in generated_metadata_to_append]
+            responses = await asyncio.gather(*tasks)
+            for response, metadata in zip(responses, generated_metadata_to_append):
+                metadata['generated_output'] = response
+            self.generated_instruction_metadata += generated_metadata_to_append
+            jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen_with_metadata.json"))
 
 
 def _make_w_io_base(f, mode: str):
