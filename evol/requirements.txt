@@ -13,3 +13,6 @@ aspose-cells
 pandas
 openpyxl
 tiktoken
+huggingface_hub
+bitsandbytes
+hf_xet
