@@ -27,4 +27,15 @@ class OpenAIDecodingArguments(object):
     stream: bool = False
     stop: Optional[Sequence[str]] = None
     logprobs: Optional[int] = None
+
+@dataclasses.dataclass
+class OpenSourceDecodingArguments(object):
+    model: str = 'gpt2'
+    max_new_tokens: int = 1024
+    temperature: float = 0.7
+    top_p: float = 1.0
+    n: int = 1 # the number of chat completion choices to generate for each input message
+    do_sample: bool = True
     
+outputs = pipeline(prompt, max_new_tokens=256, do_sample=True, temperature=0.7, top_k=50, top_p=0.95)
+print(outputs[0]["generated_text"])
