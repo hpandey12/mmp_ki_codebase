@@ -49,7 +49,7 @@ class OpenAIGenerator(BaseGenerator):
                 **shared_kwargs)
             return response.choices[0].message.content
         except Exception as e:
-            return f"## Error in generator agenerate ## {e}"
+            return f"## Error in open ai generator agenerate ## {e}"
         
             #return f"## Error ## {e}"
 
@@ -90,7 +90,7 @@ class OpenAI_Legacy_Generator(BaseGenerator):
             )
             return response.choices[0].text.strip()
         except Exception as e:
-            return f"## Error ## {e}"
+            return f"## Error in open ai legacy generator agenerate ## {e}"
 
 
 
