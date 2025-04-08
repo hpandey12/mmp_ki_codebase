@@ -1,0 +1,1158 @@
+Creating 10 prompts.
+10
+took 31.6186 seconds
+===========================
+Old Prompt: When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the system must ensure that the value of stVehGndSpd is set to stSigErrGndSpd_C. 
+
+If ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the system must evaluate the following conditions: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. 
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be set to bVehSpdDirSign.
+Mutation: FRESH_START
+New Prompt: When the value of `((stFuelLevelSignal))` is equal to `(bErrFuelLevel)`, the system must ensure that the value of `stCurrentFuelLevel` is set to `stSigErrFuelLevel`. 
+
+If `((stFuelLevelSignal))` is not equal to `(bErrFuelLevel)`, the system must evaluate the following conditions:
+- If `((stFuelLevelSignal))` is greater than or equal to `(bLowFuelThreshold)`, then `stCurrentFuelLevel` must be set to `stNormalFuelLevel`.
+- If `((stFuelLevelSignal))` is less than `(bLowFuelThreshold)`, then `stCurrentFuelLevel` must be set to `bFuelCriticalWarning`.
+===========================
+Prompt was accepted, now have 1 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+Mutation: SWITCH_TOPIC
+New Prompt: When the condition (bOverheatDetected) is true, the system must ensure that the value of bCoolingFanActive is always set to true. Conversely, when (bOverheatDetected) is false, the system must satisfy the following: if (bTemperatureThresholdExceeded) is true, then bCoolingFanActive must be set to true; otherwise, bCoolingFanActive must be set to false.
+===========================
+Prompt was accepted, now have 2 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if either (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C), then bGearEngd shall be true; otherwise, bGearEngd shall be false.
+Mutation: SWITCH_TOPIC
+New Prompt: The system shall ensure that the condition is met: if either (currentTemperature exceeds maxTemperatureThreshold and humidityLevel is within acceptableRange) or (currentTemperature is below minTemperatureThreshold and humidityLevel does not exceed humidityWarningLevel), then alertSystemActive shall be true; otherwise, alertSystemActive shall be false.
+===========================
+Prompt was accepted, now have 3 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: COMPLICATE
+New Prompt: The system must establish that the value of (bCprEna) is assigned to (bEnaAcInHvRdy) when any of the following conditions are met: (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true, or (bSysSt) indicates an operational state of 'Active'. Conversely, in all scenarios where none of these conditions are satisfied, (bCprEna) must be designated as (bEnaAcInHvRdyNull). Additionally, the system shall log the reason for the value assignment to (bCprEna) for audit purposes, ensuring traceability.
+===========================
+Prompt was accepted, now have 4 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the variable (bActvDamp) is true, the system must ensure that the variable (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampAct). Conversely, when (bActvDamp) is false, the system must ensure that (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampActNull_C).
+Mutation: DEEPEN
+New Prompt: When the variable (bActvDamp) is true, the system must compute the variable (tqMotActWoActvDamp) as the maximum value between (tqMotAct) and (tqMotActWoDamp_C) reduced by (tqActvDampAct). Additionally, the system should log this computation for audit purposes. Conversely, when (bActvDamp) is false, the system must compute (tqMotActWoActvDamp) as the maximum value between (tqMotAct) and (tqMotActWoDamp_C) less (tqActvDampActNull_C), and this calculation must also be logged. All computations should be verifiable through unit tests to ensure correctness and accuracy of the resulting values.
+===========================
+Prompt was accepted, now have 5 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if either (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C), then bGearEngd shall be true; otherwise, bGearEngd shall be false.
+Mutation: CONCRETIZE
+New Prompt: The system shall evaluate the engine status by checking the following conditions: if both `stTraEngd` equals `stTraFwdEngd_C` and `stTraEngdTar` equals `stTraEngdTarFwd_C`, or if both `stTraEngd` equals `stTraRvsEngd_C` and `stTraEngdTar` equals `stTraEngdTarRvs_C`, then the boolean variable `bGearEngd` shall be set to true. If neither condition is met, `bGearEngd` shall be set to false. This requirement must be verifiable through unit tests that confirm the correct values of `bGearEngd` based on various combinations of `stTraEngd` and `stTraEngdTar`.
+===========================
+Prompt was accepted, now have 6 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the following conditions are met: the vehicle crash detection is not invalid (bVehCrshDetdInvld is false), the vehicle crash is detected (bVehCrshDetd is true), the ignition is on (bKeyIgOn is true), and the crash detection is active (bCrshDetActv_C is true), then the crash activation (bCrshActv) must be true. In all other cases, the crash activation (bCrshActv) shall be false.
+Mutation: DEEPEN
+New Prompt: The system shall guarantee that when the following conditions are satisfied: the vehicle crash detection is valid (bVehCrshDetdInvld is false), the vehicle crash has been detected (bVehCrshDetd is true), the ignition is in the 'on' position (bKeyIgOn is true), the crash detection system is operational (bCrshDetActv_C is true), and the vehicle is moving (bVehMoving is true), then the crash activation signal (bCrshActv) must be set to true. In all other scenarios, including cases where the vehicle is stationary (bVehMoving is false) or any of the previous conditions are not met, the crash activation signal (bCrshActv) shall be set to false.
+===========================
+Prompt was accepted, now have 7 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if either (noGearAct) is equal to (noGearFuCutOffInh_C) or (stPtModAct) is equal to (stPrModFuCutInh_C), then (bFuCutOffInh) shall be true; otherwise, (bFuCutOffInh) shall be false.
+Mutation: DEEPEN
+New Prompt: The system must validate that if either (noGearAct) is equal to (noGearFuCutOffInh_C) or (stPtModAct) is equal to (stPrModFuCutInh_C), then (bFuCutOffInh) must be set to true. Additionally, if both conditions are false, (bFuCutOffInh) must be explicitly set to false. This behavior should be tested by simulating all possible combinations of (noGearAct) and (stPtModAct) to ensure that (bFuCutOffInh) reflects the correct boolean state in each scenario.
+===========================
+Prompt was accepted, now have 8 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set tqWhlRgnReq to the maximum of tqRgnBrkMax and tqRbcWhlRgnTar when the value of stTqWhlRgnTar is equal to stMbRgnVal_C. Otherwise, the system shall set tqWhlRgnReq to tqRgnBrkNull_C.
+Mutation: INCREASE_REASONING
+New Prompt: The system shall evaluate the value of stTqWhlRgnTar and compare it to stMbRgnVal_C. If they are equal, the system shall determine the maximum value between tqRgnBrkMax and tqRbcWhlRgnTar, and subsequently assign this maximum value to tqWhlRgnReq. If they are not equal, the system shall assign the value tqRgnBrkNull_C to tqWhlRgnReq. This requirement must be confirmed through a series of test cases: 
+1. When stTqWhlRgnTar equals stMbRgnVal_C, validate that tqWhlRgnReq holds the maximum of tqRgnBrkMax and tqRbcWhlRgnTar.
+2. When stTqWhlRgnTar does not equal stMbRgnVal_C, ensure that tqWhlRgnReq is set to tqRgnBrkNull_C.
+===========================
+Prompt was accepted, now have 9 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall always ensure that when (bPwrCprSignChg_C) is true, if (bPwrCprActEnaMan_C) is also true, then the value of pwrCprAct shall be calculated as the gain of the sum of (pwrCprFrnAct) and (pwrCprReAct) with a factor of -1. If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct). 
+
+In cases where (bPwrCprSignChg_C) is false, the system shall ensure that if (bPwrCprActEnaMan_C) is true, then pwrCprAct shall be the sum of (pwrCprFrnAct) and (pwrCprReAct). If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall again be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct).
+Mutation: COMPLICATE
+New Prompt: The system shall ensure that when the condition (bPwrCprSignChg_C) is evaluated as true, and (bPwrCprActEnaMan_C) is evaluated as true, then the computed value of pwrCprAct shall be determined by applying a gain factor of -1 to the total of (pwrCprFrnAct) and (pwrCprReAct). Conversely, if (bPwrCprActEnaMan_C) is false, the value of pwrCprAct shall be established as the lesser of (pwrCprFrnAct) and (pwrCprReAct).
+
+In scenarios where (bPwrCprSignChg_C) is determined to be false, the system shall confirm that if (bPwrCprActEnaMan_C) is true, the value of pwrCprAct shall be computed as the aggregate of (pwrCprFrnAct) and (pwrCprReAct). Should (bPwrCprActEnaMan_C) be false in this context, pwrCprAct shall once more be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct).
+
+Additionally, the system shall include logging capabilities to record the computation outcomes of pwrCprAct, including timestamps and the conditions under which each calculation occurred, to facilitate future audits and verifications.
+===========================
+Prompt was accepted, now have 10 good prompts.
+Creating new prompt.
+
+Done creating 10 prompts in 31.6478 seconds.
+['When the value of `((stFuelLevelSignal))` is equal to `(bErrFuelLevel)`, the system must ensure that the value of `stCurrentFuelLevel` is set to `stSigErrFuelLevel`. \n\nIf `((stFuelLevelSignal))` is not equal to `(bErrFuelLevel)`, the system must evaluate the following conditions:\n- If `((stFuelLevelSignal))` is greater than or equal to `(bLowFuelThreshold)`, then `stCurrentFuelLevel` must be set to `stNormalFuelLevel`.\n- If `((stFuelLevelSignal))` is less than `(bLowFuelThreshold)`, then `stCurrentFuelLevel` must be set to `bFuelCriticalWarning`.', 'When the condition (bOverheatDetected) is true, the system must ensure that the value of bCoolingFanActive is always set to true. Conversely, when (bOverheatDetected) is false, the system must satisfy the following: if (bTemperatureThresholdExceeded) is true, then bCoolingFanActive must be set to true; otherwise, bCoolingFanActive must be set to false.', 'The system shall ensure that the condition is met: if either (currentTemperature exceeds maxTemperatureThreshold and humidityLevel is within acceptableRange) or (currentTemperature is below minTemperatureThreshold and humidityLevel does not exceed humidityWarningLevel), then alertSystemActive shall be true; otherwise, alertSystemActive shall be false.', "The system must establish that the value of (bCprEna) is assigned to (bEnaAcInHvRdy) when any of the following conditions are met: (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true, or (bSysSt) indicates an operational state of 'Active'. Conversely, in all scenarios where none of these conditions are satisfied, (bCprEna) must be designated as (bEnaAcInHvRdyNull). Additionally, the system shall log the reason for the value assignment to (bCprEna) for audit purposes, ensuring traceability.", 'When the variable (bActvDamp) is true, the system must compute the variable (tqMotActWoActvDamp) as the maximum value between (tqMotAct) and (tqMotActWoDamp_C) reduced by (tqActvDampAct). Additionally, the system should log this computation for audit purposes. Conversely, when (bActvDamp) is false, the system must compute (tqMotActWoActvDamp) as the maximum value between (tqMotAct) and (tqMotActWoDamp_C) less (tqActvDampActNull_C), and this calculation must also be logged. All computations should be verifiable through unit tests to ensure correctness and accuracy of the resulting values.', 'The system shall evaluate the engine status by checking the following conditions: if both `stTraEngd` equals `stTraFwdEngd_C` and `stTraEngdTar` equals `stTraEngdTarFwd_C`, or if both `stTraEngd` equals `stTraRvsEngd_C` and `stTraEngdTar` equals `stTraEngdTarRvs_C`, then the boolean variable `bGearEngd` shall be set to true. If neither condition is met, `bGearEngd` shall be set to false. This requirement must be verifiable through unit tests that confirm the correct values of `bGearEngd` based on various combinations of `stTraEngd` and `stTraEngdTar`.', "The system shall guarantee that when the following conditions are satisfied: the vehicle crash detection is valid (bVehCrshDetdInvld is false), the vehicle crash has been detected (bVehCrshDetd is true), the ignition is in the 'on' position (bKeyIgOn is true), the crash detection system is operational (bCrshDetActv_C is true), and the vehicle is moving (bVehMoving is true), then the crash activation signal (bCrshActv) must be set to true. In all other scenarios, including cases where the vehicle is stationary (bVehMoving is false) or any of the previous conditions are not met, the crash activation signal (bCrshActv) shall be set to false.", 'The system must validate that if either (noGearAct) is equal to (noGearFuCutOffInh_C) or (stPtModAct) is equal to (stPrModFuCutInh_C), then (bFuCutOffInh) must be set to true. Additionally, if both conditions are false, (bFuCutOffInh) must be explicitly set to false. This behavior should be tested by simulating all possible combinations of (noGearAct) and (stPtModAct) to ensure that (bFuCutOffInh) reflects the correct boolean state in each scenario.', 'The system shall evaluate the value of stTqWhlRgnTar and compare it to stMbRgnVal_C. If they are equal, the system shall determine the maximum value between tqRgnBrkMax and tqRbcWhlRgnTar, and subsequently assign this maximum value to tqWhlRgnReq. If they are not equal, the system shall assign the value tqRgnBrkNull_C to tqWhlRgnReq. This requirement must be confirmed through a series of test cases: \n1. When stTqWhlRgnTar equals stMbRgnVal_C, validate that tqWhlRgnReq holds the maximum of tqRgnBrkMax and tqRbcWhlRgnTar.\n2. When stTqWhlRgnTar does not equal stMbRgnVal_C, ensure that tqWhlRgnReq is set to tqRgnBrkNull_C.', 'The system shall ensure that when the condition (bPwrCprSignChg_C) is evaluated as true, and (bPwrCprActEnaMan_C) is evaluated as true, then the computed value of pwrCprAct shall be determined by applying a gain factor of -1 to the total of (pwrCprFrnAct) and (pwrCprReAct). Conversely, if (bPwrCprActEnaMan_C) is false, the value of pwrCprAct shall be established as the lesser of (pwrCprFrnAct) and (pwrCprReAct).\n\nIn scenarios where (bPwrCprSignChg_C) is determined to be false, the system shall confirm that if (bPwrCprActEnaMan_C) is true, the value of pwrCprAct shall be computed as the aggregate of (pwrCprFrnAct) and (pwrCprReAct). Should (bPwrCprActEnaMan_C) be false in this context, pwrCprAct shall once more be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct).\n\nAdditionally, the system shall include logging capabilities to record the computation outcomes of pwrCprAct, including timestamps and the conditions under which each calculation occurred, to facilitate future audits and verifications.']
+Creating answers for 10 prompts.
+10
+Done creating answers for 10 prompts in 126.4417 seconds.
+
+--------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------
+
+Creating 10 prompts.
+10
+took 23.6657 seconds
+===========================
+Old Prompt: The system shall ensure that when (bNotGear) is true, the value of rEngAct must always equal rTraNeut_C. In cases where (bNotGear) is false, the system shall implement the following logic: if (bRvs) is true, then rEngAct must equal (rGearAct) multiplied by (facTraRvs_C); otherwise, rEngAct shall equal rGearAct.
+Mutation: DEEPEN
+New Prompt: ## New Requirement ##  
+The system shall confirm that when (bNotGear) is true, the value of rEngAct must consistently match rTraNeut_C. Conversely, when (bNotGear) is false, the system shall apply the logic: if (bRvs) is true, then rEngAct shall be updated to (rGearAct) multiplied by (facTraRvs_C). If (bRvs) is false, then rEngAct shall directly reflect the value of rGearAct. Additionally, the system must validate that all changes to rEngAct are reflected within 1 second of the conditions changing.
+===========================
+Prompt was accepted, now have 1 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: FRESH_START
+New Prompt: The system must update the value of (bCprEna) to (bEnaAcInHvRdy) when both (CprDlReqd) is true and (bCprEnaRed) is false. If this condition is not met, (bCprEna) must be assigned the value of (bEnaAcInHvRdyNull).
+===========================
+Prompt was accepted, now have 2 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if the variable (bDrvRdy) is true and the variable (CmpErrLvlIn) is equal to (noSysErrLvlOvrdRdy), then the output variable (CmpErrLvlOvrOut) shall be set to (noSysErrLvlOrd_C). In all other cases, (CmpErrLvlOvrOut) shall be equal to (CmpErrLvlIn).
+Mutation: COMPLICATE
+New Prompt: The system must verify that when the variable (bDrvRdy) is true and the variable (CmpErrLvlIn) holds the value of (noSysErrLvlOvrdRdy), the output variable (CmpErrLvlOvrOut) shall be assigned the value (noSysErrLvlOrd_C). In any scenario where (bDrvRdy) is false or (CmpErrLvlIn) does not equal (noSysErrLvlOvrdRdy), the output variable (CmpErrLvlOvrOut) must reflect the value of (CmpErrLvlIn). This requirement must be confirmed through unit testing to ensure that all conditions yield the expected output.
+===========================
+Prompt was accepted, now have 3 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: SWITCH_TOPIC
+New Prompt: #New Requirement#:
+The system must assign the value of (bActvEna) to (bEnaAcInHvRdy) when (dVldReqd) is true and (bActvEnaRed) is false. If (bDrvrSts) is false, then (bActvEna) must be set to (bEnaAcInHvRdyNull). In all other scenarios, (bActvEna) should retain its current value.
+===========================
+Prompt was accepted, now have 4 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the system must ensure that the value of stVehGndSpd is set to stSigErrGndSpd_C. 
+
+If ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the system must evaluate the following conditions: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. 
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be set to bVehSpdDirSign.
+Mutation: FRESH_START
+New Prompt: When the value of ((stEngTempSigPath)) is equal to (bErrEngTemp_C), the system must set the value of stEngTemp to stSigErrEngTemp_C.
+
+If ((stEngTempSigPath)) is not equal to (bErrEngTemp_C), the system must evaluate the following conditions:
+- If ((stEngTempSigPath)) is greater than or equal to (bThrEngTemp_C), then stEngTemp must be set to stOverheatEngTemp_C.
+- If ((stEngTempSigPath)) is less than (bThrEngTemp_C), then stEngTemp must be set to bNormEngTemp_C.
+===========================
+Prompt was accepted, now have 5 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When (bEvOn) is true, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHybNull_C)) are met, then (bEngOnAftHybPrio) shall be true. 
+
+If the above conditions are not met, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHyb_C)) are met, then (bEngOnAftHybPrio) shall still be true.
+Mutation: SWITCH_TOPIC
+New Prompt: When (isUserLoggedIn) is true, the system shall ensure that if the conditions (((userRole) equals (admin)) AND (isActiveSession) AND (requestType) equals (dataExport)) are met, then (isExportAllowed) shall be true.
+
+If the above conditions are not met, the system shall ensure that if the conditions (((userRole) equals (admin)) AND (isActiveSession) AND (requestType) equals (dataView)) are met, then (isExportAllowed) shall be false.
+===========================
+Prompt was accepted, now have 6 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the variable (bActvDamp) is true, the system must ensure that the variable (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampAct). Conversely, when (bActvDamp) is false, the system must ensure that (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampActNull_C).
+Mutation: SWITCH_TOPIC
+New Prompt: When the variable (bSysActive) is true, the system must ensure that the variable (sysResponseTime) is equal to the sum of (defaultResponseTime) and (additionalServiceTime) minus (systemDelay). Conversely, when (bSysActive) is false, the system must ensure that (sysResponseTime) is equal to the sum of (defaultResponseTime) and (emergencyServiceTime) minus (systemDelay).
+===========================
+Prompt was accepted, now have 7 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the current state of the point modification activity (stPtModAct) is equal to the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) will be true; otherwise, the engine step request flag (bEngStpReq) will be false.
+Mutation: COMPLICATE
+New Prompt: # New Prompt:  
+The system shall verify that if the status of the point modification activity (stPtModAct) matches the specified point modification engine step request (stPtModEngStpReq_C), and simultaneously, the current engine torque (tqEngAct) is below the predetermined maximum torque threshold (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) shall be set to true. Conversely, if either condition is not met, the engine step request flag (bEngStpReq) shall be set to false. 
+
+### Rationale for Changes:
+1. **Increased Complexity**: The requirement now uses terms like "verify" and "matches" which implies a more rigorous assessment than simply "ensure."
+2. **Clarity on Conditions**: The use of "simultaneously" clarifies that both conditions must be checked at the same time without altering the original logic.
+3. **Explicit Logic Flow**: The requirement is slightly more detailed in terms of setting the flag based on conditions, enhancing clarity while remaining concise and testable.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall ensure that when (bUseDoorSeatSig_C) is true, the value of bDrvrOut must always be determined by the expression ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)). Conversely, when (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall be equal to bDoorSeatSig.
+Mutation: DEEPEN
+New Prompt: The system shall ensure that when (bUseDoorSeatSig_C) is true, the value of bDrvrOut must be evaluated based on the formula ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)). If (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall directly reflect the state of bDoorSeatSig without any modification. Additionally, if (bDrvrOutVeh) is false, (bDrvrOut) must be set to false irrespective of the values of (bDrvrInp) or (bDrvRdy). This ensures that (bDrvrOut) is consistent with the vehicle's readiness state.
+===========================
+Prompt was accepted, now have 8 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that when (bUseDoorSeatSig_C) is true, the value of bDrvrOut must always be determined by the expression ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)). Conversely, when (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall be equal to bDoorSeatSig.
+Mutation: CONCRETIZE
+New Prompt: #New Requirement#:
+The system shall set the value of bDrvrOut to true when (bUseDoorSeatSig_C) is true and the conditions of ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)) are met. When (bUseDoorSeatSig_C) is false, the system shall set bDrvrOut to the current value of bDoorSeatSig. The output value of bDrvrOut must be verifiable under these specific conditions, allowing for a pass/fail assessment based on the values of the input variables.
+===========================
+Prompt was accepted, now have 9 good prompts.
+Creating new prompt.
+
+Iteration: 0
+10
+took 33.9387 seconds
+===========================
+Old Prompt: When (bDrvModIniSavedEna_C) is true, the system shall set the value of stDrvModIni to stDrvModLst if stDrvModLst is equal to stDrvModNorm_C or stDrvModSpt_C. If stDrvModLst does not match either of these values, then stDrvModIni shall be set to stDrvModInDft_C. Conversely, when (bDrvModIniSavedEna_C) is false, the system shall set stDrvModIni to stDrvModInDft_C.
+Mutation: ADD_CONSTRAINTS
+New Prompt: # New Prompt:
+When (bDrvModIniSavedEna_C) is true, the system shall compare the value of stDrvModLst against stDrvModNorm_C and stDrvModSpt_C. If stDrvModLst is equal to either of these values, stDrvModIni shall be set to the value of stDrvModLst. If stDrvModLst does not match, stDrvModIni shall be set to stDrvModInDft_C. When (bDrvModIniSavedEna_C) is false, stDrvModIni shall always be assigned the value of stDrvModInDft_C. Additionally, if stDrvModLst is neither stDrvModNorm_C nor stDrvModSpt_C, the system shall log the event as 'Invalid state for stDrvModLst'. Furthermore, the system shall not allow any values for stDrvModLst that exceed a threshold defined by stDrvModThreshold_C, and it shall return an error message if such a value is attempted. This error condition shall be testable by confirming that any value greater than stDrvModThreshold_C prompts an error message.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if either (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C), then bGearEngd shall be true; otherwise, bGearEngd shall be false.
+Mutation: DEEPEN
+New Prompt: The system shall evaluate the following conditions: if (stTraEngd is equal to stTraFwdEngd_C and stTraEngdTar is equal to stTraEngdTarFwd_C), then set bGearEngd to true. Alternatively, if (stTraEngd is equal to stTraRvsEngd_C and stTraEngdTar is equal to stTraEngdTarRvs_C), then also set bGearEngd to true. In all other scenarios, bGearEngd shall be set to false. The state of bGearEngd must reflect these conditions accurately and consistently.
+===========================
+Prompt was accepted, now have 10 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall always ensure that when (bPwrCprSignChg_C) is true, if (bPwrCprActEnaMan_C) is also true, then the value of pwrCprAct shall be calculated as the gain of the sum of (pwrCprFrnAct) and (pwrCprReAct) with a factor of -1. If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct). 
+
+In cases where (bPwrCprSignChg_C) is false, the system shall ensure that if (bPwrCprActEnaMan_C) is true, then pwrCprAct shall be the sum of (pwrCprFrnAct) and (pwrCprReAct). If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall again be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct).
+Mutation: ADD_CONSTRAINTS
+New Prompt: # New Prompt:
+The system shall ensure that when (bPwrCprSignChg_C) is true, and if (bPwrCprActEnaMan_C) is also true, then the value of pwrCprAct shall be calculated as the difference between (pwrCprFrnAct) and (pwrCprReAct). If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall be set to the average of (pwrCprFrnAct) and (pwrCprReAct). 
+
+When (bPwrCprSignChg_C) is false, the system shall ensure that if (bPwrCprActEnaMan_C) is true, then pwrCprAct shall be calculated as the product of (pwrCprFrnAct) and (pwrCprReAct) multiplied by a factor of 0.5. If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall be set to the maximum of (pwrCprFrnAct) and (pwrCprReAct).
+
+Additionally, the system shall enforce that pwrCprAct must not exceed a defined threshold value (pwrCprMaxLimit) under any circumstances. A validation check shall be implemented to ensure that the calculated value of pwrCprAct falls within the range defined by (pwrCprMinLimit) and (pwrCprMaxLimit). If the calculated value exceeds this range, pwrCprAct shall default to (pwrCprMaxLimit) or (pwrCprMinLimit) as appropriate. 
+
+The system shall also provide an alert indicator (bPwrCprAlertInd_C) which shall be set to true if pwrCprAct reaches either limit (pwrCprMinLimit or pwrCprMaxLimit).
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr1_C) whenever either (bUsePed1) or (bPlauserrCfmd) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr_C) if (bUncfmErr) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C).
+Mutation: ADD_CONSTRAINTS
+New Prompt: The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr2_C) whenever either (bUsePed2) or (bPlauserrCfmd2) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr2_C) if (bUncfmErr2) is true; if (bUncfmErr2) is false, the system shall set (stAccPPos) to (stAccPPosWarning_C) when (bWarning) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C). 
+
+Additionally, the system shall record the timestamp of the last change to (stAccPPos) in the variable (lastChangeTimestamp) whenever (stAccPPos) is updated. The change history shall store each previous state in the variable (stAccPPosHistory) as a list, ensuring that the most recent state is added and older states are shifted accordingly. The maximum allowed length of the change history list shall be 10 entries.
+===========================
+Prompt was accepted, now have 11 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set tqWhlRgnReq to the maximum of tqRgnBrkMax and tqRbcWhlRgnTar when the value of stTqWhlRgnTar is equal to stMbRgnVal_C. Otherwise, the system shall set tqWhlRgnReq to tqRgnBrkNull_C.
+Mutation: DEEPEN
+New Prompt: The system shall assign the value of tqWhlRgnReq based on the following conditions: 
+1. If stTqWhlRgnTar equals stMbRgnVal_C and the value of tqRgnBrkMax is greater than tqRbcWhlRgnTar, then tqWhlRgnReq shall be set to tqRgnBrkMax. 
+2. If stTqWhlRgnTar equals stMbRgnVal_C and tqRbcWhlRgnTar is greater than tqRgnBrkMax, then tqWhlRgnReq shall be set to tqRbcWhlRgnTar. 
+3. If stTqWhlRgnTar does not equal stMbRgnVal_C, then tqWhlRgnReq shall be set to tqRgnBrkNull_C. 
+
+All conditions must be evaluated before determining the value of tqWhlRgnReq.
+===========================
+Prompt was accepted, now have 12 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set tqWhlRgnReq to the maximum of tqRgnBrkMax and tqRbcWhlRgnTar when the value of stTqWhlRgnTar is equal to stMbRgnVal_C. Otherwise, the system shall set tqWhlRgnReq to tqRgnBrkNull_C.
+Mutation: CONCRETIZE
+New Prompt: # New Prompt #:
+The system shall assign the value of tqWhlRgnReq to tqRgnBrkMax if the variable stTqWhlRgnTar equals stMbRgnVal_C. If this condition is not met, the system shall set tqWhlRgnReq to the value of tqRgnBrkNull_C.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+Mutation: INCREASE_REASONING
+New Prompt: ## New Requirement ##
+
+When the variable (bDeactvtBrkPedlInvldDet) is set to true, the variable (bBrkPedlInvld) must be updated to have the same value as (uDeactvtBrkPedlInvld_C). If (bDeactvtBrkPedlInvldDet) is set to false, the following conditions must apply: 
+
+1. If (bBrkPrsPercCalcn) is true, then (bBrkPedlInvld) must be assigned the value of (bBrkCylInvld).
+2. If (bBrkPrsPercCalcn) is false, then (bBrkPedlInvld) must be assigned the value of (bBrkPedlSenInvld).
+
+This requirement shall be validated by testing the values of (bBrkPedlInvld) under the specified conditions for (bDeactvtBrkPedlInvldDet) and (bBrkPrsPercCalcn).
+===========================
+Prompt was accepted, now have 13 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the current state of the point modification activity (stPtModAct) is equal to the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) will be true; otherwise, the engine step request flag (bEngStpReq) will be false.
+Mutation: CONCRETIZE
+New Prompt: The system shall verify that when the current state of the point modification activity (stPtModAct) matches the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is below the maximum torque step request (tqEngMaxStpReq_C), the engine step request flag (bEngStpReq) is set to true. If either condition is not met, the engine step request flag (bEngStpReq) shall be false.
+===========================
+Prompt was accepted, now have 14 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall calculate the engine torque requirement (tqEngReq) based on the wheel engine torque requirements and the transmission input wheel ratio. When the condition (bEngReqFast) is true, the engine torque requirement shall be equal to the wheel engine torque requirement for fast conditions (tqWhlEngReqFast) divided by the transmission input wheel ratio (rTraInpWhl). If (bEngReqFast) is false, the engine torque requirement shall be equal to the wheel engine torque requirement for slow conditions (tqWhlEngReqSlow) divided by the transmission input wheel ratio (rTraInpWhl).
+Mutation: INCREASE_REASONING
+New Prompt: ## New Requirement ##
+
+The system shall determine the engine torque requirement (tqEngReq) based on the wheel engine torque requirements and the transmission input wheel ratio. 
+
+1. If the boolean condition (bEngReqFast) is true, then tqEngReq shall be calculated as follows:
+   \[
+   tqEngReq = \frac{tqWhlEngReqFast}{rTraInpWhl}
+   \]
+
+2. If (bEngReqFast) is false, the torque requirement shall be calculated using:
+   \[
+   tqEngReq = \frac{tqWhlEngReqSlow}{rTraInpWhl}
+   \]
+
+The correctness of the calculations shall be verified through unit tests that confirm the values of tqEngReq for both true and false states of (bEngReqFast) given specific inputs for tqWhlEngReqFast, tqWhlEngReqSlow, and rTraInpWhl.
+===========================
+Prompt was accepted, now have 15 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set tqWhlRgnReq to the maximum of tqRgnBrkMax and tqRbcWhlRgnTar when the value of stTqWhlRgnTar is equal to stMbRgnVal_C. Otherwise, the system shall set tqWhlRgnReq to tqRgnBrkNull_C.
+Mutation: COMPLICATE
+New Prompt: The system shall evaluate the values of tqRgnBrkMax and tqRbcWhlRgnTar. If the value of stTqWhlRgnTar is equivalent to stMbRgnVal_C, then the system shall assign tqWhlRgnReq the greater value between tqRgnBrkMax and tqRbcWhlRgnTar. If the condition is not met, the system shall assign tqWhlRgnReq the value of tqRgnBrkNull_C. The result of this evaluation must be confirmed by verifying that tqWhlRgnReq reflects the expected value based on the input conditions.
+===========================
+Prompt was accepted, now have 16 good prompts.
+Creating new prompt.
+
+Done creating 16 prompts in 57.6373 seconds.
+['## New Requirement ##  \nThe system shall confirm that when (bNotGear) is true, the value of rEngAct must consistently match rTraNeut_C. Conversely, when (bNotGear) is false, the system shall apply the logic: if (bRvs) is true, then rEngAct shall be updated to (rGearAct) multiplied by (facTraRvs_C). If (bRvs) is false, then rEngAct shall directly reflect the value of rGearAct. Additionally, the system must validate that all changes to rEngAct are reflected within 1 second of the conditions changing.', 'The system must update the value of (bCprEna) to (bEnaAcInHvRdy) when both (CprDlReqd) is true and (bCprEnaRed) is false. If this condition is not met, (bCprEna) must be assigned the value of (bEnaAcInHvRdyNull).', 'The system must verify that when the variable (bDrvRdy) is true and the variable (CmpErrLvlIn) holds the value of (noSysErrLvlOvrdRdy), the output variable (CmpErrLvlOvrOut) shall be assigned the value (noSysErrLvlOrd_C). In any scenario where (bDrvRdy) is false or (CmpErrLvlIn) does not equal (noSysErrLvlOvrdRdy), the output variable (CmpErrLvlOvrOut) must reflect the value of (CmpErrLvlIn). This requirement must be confirmed through unit testing to ensure that all conditions yield the expected output.', '#New Requirement#:\nThe system must assign the value of (bActvEna) to (bEnaAcInHvRdy) when (dVldReqd) is true and (bActvEnaRed) is false. If (bDrvrSts) is false, then (bActvEna) must be set to (bEnaAcInHvRdyNull). In all other scenarios, (bActvEna) should retain its current value.', 'When the value of ((stEngTempSigPath)) is equal to (bErrEngTemp_C), the system must set the value of stEngTemp to stSigErrEngTemp_C.\n\nIf ((stEngTempSigPath)) is not equal to (bErrEngTemp_C), the system must evaluate the following conditions:\n- If ((stEngTempSigPath)) is greater than or equal to (bThrEngTemp_C), then stEngTemp must be set to stOverheatEngTemp_C.\n- If ((stEngTempSigPath)) is less than (bThrEngTemp_C), then stEngTemp must be set to bNormEngTemp_C.', 'When (isUserLoggedIn) is true, the system shall ensure that if the conditions (((userRole) equals (admin)) AND (isActiveSession) AND (requestType) equals (dataExport)) are met, then (isExportAllowed) shall be true.\n\nIf the above conditions are not met, the system shall ensure that if the conditions (((userRole) equals (admin)) AND (isActiveSession) AND (requestType) equals (dataView)) are met, then (isExportAllowed) shall be false.', 'When the variable (bSysActive) is true, the system must ensure that the variable (sysResponseTime) is equal to the sum of (defaultResponseTime) and (additionalServiceTime) minus (systemDelay). Conversely, when (bSysActive) is false, the system must ensure that (sysResponseTime) is equal to the sum of (defaultResponseTime) and (emergencyServiceTime) minus (systemDelay).', "The system shall ensure that when (bUseDoorSeatSig_C) is true, the value of bDrvrOut must be evaluated based on the formula ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)). If (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall directly reflect the state of bDoorSeatSig without any modification. Additionally, if (bDrvrOutVeh) is false, (bDrvrOut) must be set to false irrespective of the values of (bDrvrInp) or (bDrvRdy). This ensures that (bDrvrOut) is consistent with the vehicle's readiness state.", '#New Requirement#:\nThe system shall set the value of bDrvrOut to true when (bUseDoorSeatSig_C) is true and the conditions of ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)) are met. When (bUseDoorSeatSig_C) is false, the system shall set bDrvrOut to the current value of bDoorSeatSig. The output value of bDrvrOut must be verifiable under these specific conditions, allowing for a pass/fail assessment based on the values of the input variables.', 'The system shall evaluate the following conditions: if (stTraEngd is equal to stTraFwdEngd_C and stTraEngdTar is equal to stTraEngdTarFwd_C), then set bGearEngd to true. Alternatively, if (stTraEngd is equal to stTraRvsEngd_C and stTraEngdTar is equal to stTraEngdTarRvs_C), then also set bGearEngd to true. In all other scenarios, bGearEngd shall be set to false. The state of bGearEngd must reflect these conditions accurately and consistently.', 'The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr2_C) whenever either (bUsePed2) or (bPlauserrCfmd2) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr2_C) if (bUncfmErr2) is true; if (bUncfmErr2) is false, the system shall set (stAccPPos) to (stAccPPosWarning_C) when (bWarning) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C). \n\nAdditionally, the system shall record the timestamp of the last change to (stAccPPos) in the variable (lastChangeTimestamp) whenever (stAccPPos) is updated. The change history shall store each previous state in the variable (stAccPPosHistory) as a list, ensuring that the most recent state is added and older states are shifted accordingly. The maximum allowed length of the change history list shall be 10 entries.', 'The system shall assign the value of tqWhlRgnReq based on the following conditions: \n1. If stTqWhlRgnTar equals stMbRgnVal_C and the value of tqRgnBrkMax is greater than tqRbcWhlRgnTar, then tqWhlRgnReq shall be set to tqRgnBrkMax. \n2. If stTqWhlRgnTar equals stMbRgnVal_C and tqRbcWhlRgnTar is greater than tqRgnBrkMax, then tqWhlRgnReq shall be set to tqRbcWhlRgnTar. \n3. If stTqWhlRgnTar does not equal stMbRgnVal_C, then tqWhlRgnReq shall be set to tqRgnBrkNull_C. \n\nAll conditions must be evaluated before determining the value of tqWhlRgnReq.', '## New Requirement ##\n\nWhen the variable (bDeactvtBrkPedlInvldDet) is set to true, the variable (bBrkPedlInvld) must be updated to have the same value as (uDeactvtBrkPedlInvld_C). If (bDeactvtBrkPedlInvldDet) is set to false, the following conditions must apply: \n\n1. If (bBrkPrsPercCalcn) is true, then (bBrkPedlInvld) must be assigned the value of (bBrkCylInvld).\n2. If (bBrkPrsPercCalcn) is false, then (bBrkPedlInvld) must be assigned the value of (bBrkPedlSenInvld).\n\nThis requirement shall be validated by testing the values of (bBrkPedlInvld) under the specified conditions for (bDeactvtBrkPedlInvldDet) and (bBrkPrsPercCalcn).', 'The system shall verify that when the current state of the point modification activity (stPtModAct) matches the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is below the maximum torque step request (tqEngMaxStpReq_C), the engine step request flag (bEngStpReq) is set to true. If either condition is not met, the engine step request flag (bEngStpReq) shall be false.', '## New Requirement ##\n\nThe system shall determine the engine torque requirement (tqEngReq) based on the wheel engine torque requirements and the transmission input wheel ratio. \n\n1. If the boolean condition (bEngReqFast) is true, then tqEngReq shall be calculated as follows:\n   \\[\n   tqEngReq = \\frac{tqWhlEngReqFast}{rTraInpWhl}\n   \\]\n\n2. If (bEngReqFast) is false, the torque requirement shall be calculated using:\n   \\[\n   tqEngReq = \\frac{tqWhlEngReqSlow}{rTraInpWhl}\n   \\]\n\nThe correctness of the calculations shall be verified through unit tests that confirm the values of tqEngReq for both true and false states of (bEngReqFast) given specific inputs for tqWhlEngReqFast, tqWhlEngReqSlow, and rTraInpWhl.', 'The system shall evaluate the values of tqRgnBrkMax and tqRbcWhlRgnTar. If the value of stTqWhlRgnTar is equivalent to stMbRgnVal_C, then the system shall assign tqWhlRgnReq the greater value between tqRgnBrkMax and tqRbcWhlRgnTar. If the condition is not met, the system shall assign tqWhlRgnReq the value of tqRgnBrkNull_C. The result of this evaluation must be confirmed by verifying that tqWhlRgnReq reflects the expected value based on the input conditions.']
+Creating answers for 16 prompts.
+10
+Done creating answers for 16 prompts in 162.5212 seconds.
+
+
+
+-------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------
+
+
+## UPDATED GUIDELINES FOR NEW REQUIREMENT ##
+
+1. **No Abstract Concepts**: Refrain from incorporating abstract ideas such as "logging," "monitoring," or "auditing." Instead, focus on specific, measurable actions or conditions.
+
+2. **Avoid Qualitative Instructions**: Do not include instructions or comments about how the requirement should be tested, validated, or confirmed. Focus solely on the requirements themselves without referencing testing methods or expected outcomes.
+
+3. **Do Not Overcomplicate**: Avoid overly complex sentences or convoluted logic that could confuse the reader or the tester.
+
+4. **Ensure Clarity**: Use straightforward language that can be easily understood. Ensure that the rewritten requirement is brief and to the point. Avoid unnecessary elaboration or repetition of information.
+
+5. **Use Explicit Variable Relationships**: Clearly define the relationships between variables without assuming prior knowledge. Specify how one variable affects another in a concrete manner.
+
+6. **Avoid Undefined Terms**: Do not introduce terms or variables that have not been clearly defined within the context of the requirement.
+
+7. **Be Testable**: Ensure that the requirement can be verified through testing. Each part of the requirement should allow for a clear pass/fail determination, but do not explicitly state how this verification should occur.
+
+8. **No Emotional Language**: Avoid using language that implies emotional responses or subjective interpretations; focus on factual statements.
+
+9. **Do Not Include Implementation Details**: Refrain from specifying how the requirement should be implemented; focus on what needs to be achieved instead.
+
+10. **Avoid Assumptions**: Do not make assumptions about user behavior or system state that are not clearly stated in the requirement.
+
+11. **Use Explicit Variable Names**: All additions to the requirement must use variable names.
+
+12. **Follow Naming Conventions**: Any new variables or conditions introduced should adhere to the naming conventions used in the original requirement.
+
+By adhering to these updated guidelines, the generated requirements should remain focused, clear, and devoid of qualitative testing or validation instructions.
+
+---------------------------------------------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------------------------------------------
+
+Creating 10 prompts.
+10
+took 18.8855 seconds
+===========================
+Old Prompt: The system shall ensure that if the following conditions are met: either (bNeutralActv is true and bDrvrPosNotAvlNoEngStrt is true) or (bEngStrtInh is true and bEngOnInhEna_C is true), and bEngStop is true, then bEngOnInhDrvrAvl shall be true; otherwise, bEngOnInhDrvrAvl shall be false.
+Mutation: SWITCH_TOPIC
+New Prompt: The system shall ensure that if the following conditions are met: either (bDoorClosed is true and bAlarmReady is true) or (bEmergencySignal is true and bPowerStatus is true), and bSystemArmed is true, then bAlarmActivated shall be true; otherwise, bAlarmActivated shall be false.
+===========================
+Prompt was accepted, now have 1 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set tqWhlRgnReq to the maximum of tqRgnBrkMax and tqRbcWhlRgnTar when the value of stTqWhlRgnTar is equal to stMbRgnVal_C. Otherwise, the system shall set tqWhlRgnReq to tqRgnBrkNull_C.
+Mutation: INCREASE_REASONING
+New Prompt: **New Requirement**: The system shall assign the value of tqWhlRgnReq as follows: If stTqWhlRgnTar equals stMbRgnVal_C, then set tqWhlRgnReq to the greater value between tqRgnBrkMax and tqRbcWhlRgnTar. If stTqWhlRgnTar does not equal stMbRgnVal_C, then set tqWhlRgnReq to the value of tqRgnBrkNull_C.
+===========================
+Prompt was accepted, now have 2 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the value of (AccrPPosSen1Sig) is less than 0.15 or greater than 0.85, then (bAccrPedlSenOrng) must be true. Otherwise, (bAccrPedlSenOrng) must be false.
+Mutation: DEEPEN
+New Prompt: The system shall require that whenever the value of (AccrPPosSen1Sig) is less than 0.20 or greater than 0.80, the variable (bAccrPedlSenOrng) shall be set to true. Conversely, if (AccrPPosSen1Sig) is within the range of 0.20 to 0.80 (inclusive), then (bAccrPedlSenOrng) shall be set to false.
+===========================
+Prompt was accepted, now have 3 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the current state of the point modification activity (stPtModAct) is equal to the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) will be true; otherwise, the engine step request flag (bEngStpReq) will be false.
+Mutation: SWITCH_TOPIC
+New Prompt: The system shall ensure that if the current status of the temperature regulation activity (stTempRegAct) is equal to the temperature regulation target state (stTempRegTgt_C) and the current temperature of the system (tempSysAct) is greater than the minimum temperature threshold (tempSysMinTgt_C), then the temperature regulation flag (bTempRegFlag) will be true; otherwise, the temperature regulation flag (bTempRegFlag) will be false.
+===========================
+Prompt was accepted, now have 4 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: DEEPEN
+New Prompt: The system must set the value of (bCprEna) to (bEnaAcInHvRdy) when either (CprDlReqd) is false and (bCprEnaRed) is true, or when (bDrvRdy) is true. If none of these conditions are met, (bCprEna) shall be assigned (bEnaAcInHvRdyNull). Additionally, whenever (bCprEna) is updated, the value of (bCprEna) must be logged for reference, ensuring that it accurately reflects the state derived from the specified conditions.
+===========================
+Prompt was accepted, now have 5 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the current state of the point modification activity (stPtModAct) is equal to the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) will be true; otherwise, the engine step request flag (bEngStpReq) will be false.
+Mutation: INCREASE_REASONING
+New Prompt: The system shall evaluate the following conditions: if the current state of the point modification activity (stPtModAct) matches the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is below the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) shall be set to true. In all other cases, the engine step request flag (bEngStpReq) shall be set to false. The system shall document these flag states in a log file that can be reviewed in the future for validation.
+===========================
+Prompt was accepted, now have 6 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that when (bUseDoorSeatSig_C) is true, the value of bDrvrOut must always be determined by the expression ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)). Conversely, when (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall be equal to bDoorSeatSig.
+Mutation: SWITCH_TOPIC
+New Prompt: The system shall ensure that when (bUseWindowStatus_C) is true, the value of bPaxOut must always be determined by the expression ((!bPaxInp) & (bPaxOutVeh) & (bPaxReady)). Conversely, when (bUseWindowStatus_C) is false, the value of bPaxOut shall be equal to bWindowStatusSig.
+===========================
+Prompt was accepted, now have 7 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if the variable (stTraEngd) is not equal to (stTraNotEngd_C), then the value of (tqWhlAct) shall be calculated as the sum of (tqMotAct) and (tqCluAct) multiplied by (rTraInpWhl). Conversely, if (stTraEngd) is equal to (stTraNotEngd_C), then (tqWhlAct) shall be set to (utqNullCond_C).
+Mutation: DEEPEN
+New Prompt: The system must verify that if the variable (stTraEngd) is not equal to (stTraNotEngd_C), the value of (tqWhlAct) shall be computed as the product of (rTraInpWhl) and the total of (tqMotAct) and (tqCluAct). Conversely, if (stTraEngd) is equal to (stTraNotEngd_C), then (tqWhlAct) shall be assigned the value of (utqNullCond_C). Additionally, the system shall ensure that any update to (tqMotAct) or (tqCluAct) triggers a recalculation of (tqWhlAct) according to the stated conditions.
+===========================
+Prompt was accepted, now have 8 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that when (bUseDoorSeatSig_C) is true, the value of bDrvrOut must always be determined by the expression ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)). Conversely, when (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall be equal to bDoorSeatSig.
+Mutation: DEEPEN
+New Prompt: The system shall determine the value of bDrvrOut based on the state of bUseDoorSeatSig_C as follows: 
+
+1. When (bUseDoorSeatSig_C) is true, the value of bDrvrOut shall be calculated using the expression ((!bDrvrInp) AND (bDrvrOutVeh) AND (bDrvRdy)).
+2. When (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall directly reflect the value of bDoorSeatSig.
+
+The system must ensure that the assignment of bDrvrOut occurs immediately following any change to either (bUseDoorSeatSig_C) or the variables (bDrvrInp), (bDrvrOutVeh), (bDrvRdy), or (bDoorSeatSig).
+===========================
+Prompt was accepted, now have 9 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the variable (bErrCfmd) is true, and both (bErrCfmd) and (bWarnIndActv) are true, the system shall ensure that the output (stDgOut) is equal to the sum of (uErrCfmd_C) and (uWarnInd_C). 
+
+When (bErrCfmd) is true, and (bErrCfmd) is true while (bWarnIndActv) is false, the system shall ensure that (stDgOut) is equal to the sum of (uErrCfmd_C) and (uErrNull_C).
+
+In cases where (bErrCfmd) is false, the system shall ensure that (stDgOut) is equal to the sum of (uErrNull_C) and (uErrNull_C).
+Mutation: SWITCH_TOPIC
+New Prompt: When the variable (rStatus) is true, and both (rStatus) and (rSignalActive) are true, the system shall calculate the output (cOutput) as the product of (vActiveMultiplier) and (vSignalValue).
+
+When (rStatus) is true, and (rStatus) is true while (rSignalActive) is false, the system shall calculate (cOutput) as the product of (vActiveMultiplier) and (vNullValue).
+
+In scenarios where (rStatus) is false, the system shall ensure that (cOutput) is equal to the maximum value between (vNullValue) and (vNullValue).
+===========================
+Prompt was accepted, now have 10 good prompts.
+Creating new prompt.
+
+Done creating 10 prompts in 18.9315 seconds.
+['The system shall ensure that if the following conditions are met: either (bDoorClosed is true and bAlarmReady is true) or (bEmergencySignal is true and bPowerStatus is true), and bSystemArmed is true, then bAlarmActivated shall be true; otherwise, bAlarmActivated shall be false.', '**New Requirement**: The system shall assign the value of tqWhlRgnReq as follows: If stTqWhlRgnTar equals stMbRgnVal_C, then set tqWhlRgnReq to the greater value between tqRgnBrkMax and tqRbcWhlRgnTar. If stTqWhlRgnTar does not equal stMbRgnVal_C, then set tqWhlRgnReq to the value of tqRgnBrkNull_C.', 'The system shall require that whenever the value of (AccrPPosSen1Sig) is less than 0.20 or greater than 0.80, the variable (bAccrPedlSenOrng) shall be set to true. Conversely, if (AccrPPosSen1Sig) is within the range of 0.20 to 0.80 (inclusive), then (bAccrPedlSenOrng) shall be set to false.', 'The system shall ensure that if the current status of the temperature regulation activity (stTempRegAct) is equal to the temperature regulation target state (stTempRegTgt_C) and the current temperature of the system (tempSysAct) is greater than the minimum temperature threshold (tempSysMinTgt_C), then the temperature regulation flag (bTempRegFlag) will be true; otherwise, the temperature regulation flag (bTempRegFlag) will be false.', 'The system must set the value of (bCprEna) to (bEnaAcInHvRdy) when either (CprDlReqd) is false and (bCprEnaRed) is true, or when (bDrvRdy) is true. If none of these conditions are met, (bCprEna) shall be assigned (bEnaAcInHvRdyNull). Additionally, whenever (bCprEna) is updated, the value of (bCprEna) must be logged for reference, ensuring that it accurately reflects the state derived from the specified conditions.', 'The system shall evaluate the following conditions: if the current state of the point modification activity (stPtModAct) matches the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is below the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) shall be set to true. In all other cases, the engine step request flag (bEngStpReq) shall be set to false. The system shall document these flag states in a log file that can be reviewed in the future for validation.', 'The system shall ensure that when (bUseWindowStatus_C) is true, the value of bPaxOut must always be determined by the expression ((!bPaxInp) & (bPaxOutVeh) & (bPaxReady)). Conversely, when (bUseWindowStatus_C) is false, the value of bPaxOut shall be equal to bWindowStatusSig.', 'The system must verify that if the variable (stTraEngd) is not equal to (stTraNotEngd_C), the value of (tqWhlAct) shall be computed as the product of (rTraInpWhl) and the total of (tqMotAct) and (tqCluAct). Conversely, if (stTraEngd) is equal to (stTraNotEngd_C), then (tqWhlAct) shall be assigned the value of (utqNullCond_C). Additionally, the system shall ensure that any update to (tqMotAct) or (tqCluAct) triggers a recalculation of (tqWhlAct) according to the stated conditions.', 'The system shall determine the value of bDrvrOut based on the state of bUseDoorSeatSig_C as follows: \n\n1. When (bUseDoorSeatSig_C) is true, the value of bDrvrOut shall be calculated using the expression ((!bDrvrInp) AND (bDrvrOutVeh) AND (bDrvRdy)).\n2. When (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall directly reflect the value of bDoorSeatSig.\n\nThe system must ensure that the assignment of bDrvrOut occurs immediately following any change to either (bUseDoorSeatSig_C) or the variables (bDrvrInp), (bDrvrOutVeh), (bDrvRdy), or (bDoorSeatSig).', 'When the variable (rStatus) is true, and both (rStatus) and (rSignalActive) are true, the system shall calculate the output (cOutput) as the product of (vActiveMultiplier) and (vSignalValue).\n\nWhen (rStatus) is true, and (rStatus) is true while (rSignalActive) is false, the system shall calculate (cOutput) as the product of (vActiveMultiplier) and (vNullValue).\n\nIn scenarios where (rStatus) is false, the system shall ensure that (cOutput) is equal to the maximum value between (vNullValue) and (vNullValue).']
+Creating answers for 10 prompts.
+10
+Done creating answers for 10 prompts in 76.2107 seconds.
+Traceback (most recent call last):
+  File "d:\HiWi_MMP_MAIN\gitlab\mmp_llm_codebase\Evol_Instruct\evolve.py", line 459, in <module>
+    wizardlm.run()
+  File "d:\HiWi_MMP_MAIN\gitlab\mmp_llm_codebase\Evol_Instruct\evolve.py", line 179, in run
+    f.write(json.dumps(list_qa, indent=2, ensure_ascii=False))
+  File "C:\Users\harsh\AppData\Local\Programs\Python\Python39\lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2260' in position 16923: character maps to <undefined>
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------
+
+Creating 10 prompts.
+10
+took 18.8994 seconds
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: CONCRETIZE
+New Prompt: The system must set the value of (bCprEna) to match (bEnaAcInHvRdy) if the following conditions are met: (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. If neither condition is met, (bCprEna) must be assigned the value of (bEnaAcInHvRdyNull).
+===========================
+Prompt was accepted, now have 1 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if the variable (stTraEngd) is not equal to (stTraNotEngd_C), then the value of (tqWhlAct) shall be calculated as the sum of (tqMotAct) and (tqCluAct) multiplied by (rTraInpWhl). Conversely, if (stTraEngd) is equal to (stTraNotEngd_C), then (tqWhlAct) shall be set to (utqNullCond_C).
+Mutation: INCREASE_REASONING
+New Prompt: #New Requirement#:
+The system must evaluate the variable (stTraEngd). If (stTraEngd) is not equal to (stTraNotEngd_C), then (tqWhlAct) shall be computed as follows: (tqWhlAct) = (tqMotAct) + (tqCluAct) multiplied by (rTraInpWhl). If (stTraEngd) equals (stTraNotEngd_C), then (tqWhlAct) shall be assigned the value of (utqNullCond_C). The system should ensure this evaluation occurs each time (stTraEngd) is updated.
+===========================
+Prompt was accepted, now have 2 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if the percentage of social availability (percSocAvt) is less than the maximum engagement stop inhibition percentage of the high voltage battery (percHvBattMaxEngStopInh_C), and the engine stop inhibition flag (bEngStopInh) is active while the engine is running (bEngRunning), then the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be true. Otherwise, the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be false.
+Mutation: ADD_CONSTRAINTS
+New Prompt: # New Prompt:
+
+The system shall guarantee the following conditions: if the battery charge percentage (percBattCharge) is less than the minimum charge threshold for engine operation (percMinChargeThreshold), while the emergency stop flag (bEmergencyStop) is inactive, and the vehicle speed (vehSpeed) exceeds the maximum allowed speed (vehMaxAllowedSpeed), then the vehicle speed reduction flag (bVehSpeedReduction) shall be true. Otherwise, the vehicle speed reduction flag (bVehSpeedReduction) shall be false.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system must ensure that if either (noGearAct) is equal to (noGearFuCutOffInh_C) or (stPtModAct) is equal to (stPrModFuCutInh_C), then (bFuCutOffInh) shall be true; otherwise, (bFuCutOffInh) shall be false.
+Mutation: INCREASE_REASONING
+New Prompt: ## New Requirement ##  
+The system must evaluate the following conditions: If the variable (noGearAct) equals (noGearFuCutOffInh_C), or if the variable (stPtModAct) equals (stPtModFuCutInh_C), then the variable (bFuCutOffInh) must be set to true. If neither condition is met, (bFuCutOffInh) must be set to false.
+===========================
+Prompt was accepted, now have 3 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr1_C) whenever either (bUsePed1) or (bPlauserrCfmd) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr_C) if (bUncfmErr) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C).
+Mutation: COMPLICATE
+New Prompt: # New Prompt:
+The system shall assign the value of (stAccPPos) to (stAccPPosCfmdErr2_C) if both (bUsePed2) and (bPlauserrNotCfmd) are true. If this condition is not satisfied, the system shall set (stAccPPos) to (stAccPPosUncfmdErr_C) when (bUncfmErr) is true; otherwise, it shall designate (stAccPPos) as (stAccPPosWarning_C) if (bWarningCondition) is true. If none of these conditions apply, then the system shall default (stAccPPos) to (stAccPPosOk_C).
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr1_C) whenever either (bUsePed1) or (bPlauserrCfmd) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr_C) if (bUncfmErr) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C).
+Mutation: SWITCH_TOPIC
+New Prompt: The system shall assign the value of (temperatureStatus) to (temperatureHigh_C) when (isOverheating) is true. If (isOverheating) is false, the system shall set (temperatureStatus) to (temperatureNormal_C) if (isNormal) is true; otherwise, it shall set (temperatureStatus) to (temperatureLow_C).
+===========================
+Prompt was accepted, now have 4 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if the percentage of social availability (percSocAvt) is less than the maximum engagement stop inhibition percentage of the high voltage battery (percHvBattMaxEngStopInh_C), and the engine stop inhibition flag (bEngStopInh) is active while the engine is running (bEngRunning), then the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be true. Otherwise, the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be false.
+Mutation: COMPLICATE
+New Prompt: The system shall validate the following condition: if the percentage of social availability (percSocAvt) is less than the threshold for maximum engagement stop inhibition of the high voltage battery (percHvBattMaxEngStopInh_T), and the engine stop inhibition flag (bEngStopInh) is engaged while the engine is operating (bEngOperating), then the engine on stop inhibition priority flag (bEngOnStopInhPrio) must be set to true. If this condition is not met, the engine on stop inhibition priority flag (bEngOnStopInhPrio) must be set to false.
+===========================
+Prompt was accepted, now have 5 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if either (noGearAct) is equal to (noGearFuCutOffInh_C) or (stPtModAct) is equal to (stPrModFuCutInh_C), then (bFuCutOffInh) shall be true; otherwise, (bFuCutOffInh) shall be false.
+Mutation: INCREASE_REASONING
+New Prompt: #New Requirement#:
+The system shall evaluate the following conditions: If the variable (noGearAct) matches the value of (noGearFuCutOffInh_C) or if the variable (stPtModAct) matches the value of (stPrModFuCutInh_C), then set the variable (bFuCutOffInh) to true. If neither condition is met, then set (bFuCutOffInh) to false. Each condition must be independently verified for correctness in resulting state of (bFuCutOffInh).
+===========================
+Prompt was accepted, now have 6 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that when (bNotGear) is true, the value of rEngAct must always equal rTraNeut_C. In cases where (bNotGear) is false, the system shall implement the following logic: if (bRvs) is true, then rEngAct must equal (rGearAct) multiplied by (facTraRvs_C); otherwise, rEngAct shall equal rGearAct.
+Mutation: FRESH_START
+New Prompt: The system shall set the value of rEngAct to rTraNeut_C when (bNotGear) is true. When (bNotGear) is false, if (bRvs) is true, then rEngAct shall be calculated as the product of rGearAct and facTraRvs_C. If (bRvs) is false, then rEngAct must directly match rGearAct.
+===========================
+Prompt was accepted, now have 7 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr1_C) whenever either (bUsePed1) or (bPlauserrCfmd) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr_C) if (bUncfmErr) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C).
+Mutation: FRESH_START
+New Prompt: The system shall update the value of (stConnectionStatus) to (stConnectionStatusActive_C) when (bNetworkAvailable) is true. If (bNetworkAvailable) is false, the system shall set (stConnectionStatus) to (stConnectionStatusInactive_C) if (bConnectionError) is true; otherwise, it shall set (stConnectionStatus) to (stConnectionStatusDisconnected_C).
+===========================
+Prompt was accepted, now have 8 good prompts.
+Creating new prompt.
+
+Iteration: 0
+10
+took 20.3332 seconds
+===========================
+Old Prompt: The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr1_C) whenever either (bUsePed1) or (bPlauserrCfmd) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr_C) if (bUncfmErr) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C).
+Mutation: CONCRETIZE
+New Prompt: The system shall assign the value of (stAccPPos) to (stAccPPosCfmdErr1_C) if at least one of the following conditions is true: (bUsePed1) is true or (bPlauserrCfmd) is true. If both conditions are false and (bUncfmErr) is true, then (stAccPPos) shall be set to (stAccPPosUncfmdErr_C). If (bUncfmErr) is also false, (stAccPPos) shall be set to (stAccPPosOk_C).
+===========================
+Prompt was accepted, now have 9 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the current state of the point modification activity (stPtModAct) is equal to the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) will be true; otherwise, the engine step request flag (bEngStpReq) will be false.
+Mutation: COMPLICATE
+New Prompt: The system shall verify that when the status of the current point modification activity (stPtModAct) matches the requested status from the point modification engine step (stPtModEngStpReq_C), and the present torque of the engine (tqEngAct) is below the defined maximum torque threshold (tqEngMaxStpReq_C), the indicator for the engine step request (bEngStpReq) is set to true. Conversely, if either condition is not met, the engine step request indicator (bEngStpReq) shall be set to false.
+===========================
+Prompt was accepted, now have 10 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if the percentage of social availability (percSocAvt) is less than the maximum engagement stop inhibition percentage of the high voltage battery (percHvBattMaxEngStopInh_C), and the engine stop inhibition flag (bEngStopInh) is active while the engine is running (bEngRunning), then the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be true. Otherwise, the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be false.
+Mutation: CONCRETIZE
+New Prompt: The system shall set the engine on stop inhibition priority flag (bEngOnStopInhPrio) to true if the following conditions are met: the percentage of social availability (percSocAvt) is less than the maximum engagement stop inhibition percentage of the high voltage battery (percHvBattMaxEngStopInh_C), the engine stop inhibition flag (bEngStopInh) is active, and the engine is running (bEngRunning). If any of these conditions are not satisfied, the flag (bEngOnStopInhPrio) shall be set to false.
+===========================
+Prompt was accepted, now have 11 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if the variable (bDrvRdy) is true and the variable (CmpErrLvlIn) is equal to (noSysErrLvlOvrdRdy), then the output variable (CmpErrLvlOvrOut) shall be set to (noSysErrLvlOrd_C). In all other cases, (CmpErrLvlOvrOut) shall be equal to (CmpErrLvlIn).
+Mutation: DEEPEN
+New Prompt: The system must verify that when the variable (bDrvRdy) is true and the variable (CmpErrLvlIn) is exactly equal to (sysErrLvlOvrdRdy), the output variable (CmpErrLvlOvrOut) shall be assigned the value of (sysErrLvlOrd_C). Conversely, if the conditions are not met, meaning either (bDrvRdy) is false or (CmpErrLvlIn) does not equal (sysErrLvlOvrdRdy), then (CmpErrLvlOvrOut) must equal (CmpErrLvlIn).
+===========================
+Prompt was accepted, now have 12 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set the value of (stAccPPos) to (stAccPPosCfmdErr1_C) whenever either (bUsePed1) or (bPlauserrCfmd) is true. If neither of those conditions is met, then the system shall set (stAccPPos) to (stAccPPosUncfmdErr_C) if (bUncfmErr) is true; otherwise, it shall set (stAccPPos) to (stAccPPosOk_C).
+Mutation: FRESH_START
+New Prompt: The system shall assign the value of (stSensorStatus) to (stSensorActive_C) when (bSensorEnabled) is true. If (bSensorEnabled) is false, then the system shall set (stSensorStatus) to (stSensorInactive_C) if (bSensorFault) is true; if not, (stSensorStatus) shall be set to (stSensorNormal_C).
+===========================
+Prompt was accepted, now have 13 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When (bDrvModIniSavedEna_C) is true, the system shall set the value of stDrvModIni to stDrvModLst if stDrvModLst is equal to stDrvModNorm_C or stDrvModSpt_C. If stDrvModLst does not match either of these values, then stDrvModIni shall be set to stDrvModInDft_C. Conversely, when (bDrvModIniSavedEna_C) is false, the system shall set stDrvModIni to stDrvModInDft_C.
+Mutation: ADD_CONSTRAINTS
+New Prompt: # New Prompt #
+
+When the variable (bDrvModIniSavedEna_C) is true, the system shall assign the value of stDrvModIni to stDrvModLst if stDrvModLst is less than or equal to stDrvModMax_C. If stDrvModLst exceeds stDrvModMax_C, then stDrvModIni shall be assigned the value of stDrvModMin_C. Conversely, when (bDrvModIniSavedEna_C) is false, the value of stDrvModIni shall be assigned to stDrvModDefault_C. The values of stDrvModMax_C and stDrvModMin_C shall be defined constants within the system.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall ensure that if the current state of the point modification activity (stPtModAct) is equal to the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) will be true; otherwise, the engine step request flag (bEngStpReq) will be false.
+Mutation: INCREASE_REASONING
+New Prompt: #New Requirement#:
+The system shall evaluate the following conditions in sequence: 
+
+1. If the current state of the point modification activity (stPtModAct) is identical to the state point modification engine step request (stPtModEngStpReq_C), 
+2. And if the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), 
+
+In this case, the engine step request flag (bEngStpReq) will be set to true. If either condition is not met, the engine step request flag (bEngStpReq) will be set to false. 
+
+Each condition must be validated independently for testing purposes.
+===========================
+Prompt was accepted, now have 14 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if the variable (stTraEngd) is not equal to (stTraNotEngd_C), then the value of (tqWhlAct) shall be calculated as the sum of (tqMotAct) and (tqCluAct) multiplied by (rTraInpWhl). Conversely, if (stTraEngd) is equal to (stTraNotEngd_C), then (tqWhlAct) shall be set to (utqNullCond_C).
+Mutation: INCREASE_REASONING
+New Prompt: #New Requirement#:
+The system must evaluate the variable (stTraEngd) to determine its relationship with (stTraNotEngd_C). If (stTraEngd) does not equal (stTraNotEngd_C), the value of (tqWhlAct) shall be computed as follows: (tqWhlAct) = ((tqMotAct) + (tqCluAct)) * (rTraInpWhl). If (stTraEngd) equals (stTraNotEngd_C), then (tqWhlAct) shall be assigned the value of (utqNullCond_C).
+===========================
+Prompt was accepted, now have 15 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that if the following conditions are met: either (bNeutralActv is true and bDrvrPosNotAvlNoEngStrt is true) or (bEngStrtInh is true and bEngOnInhEna_C is true), and bEngStop is true, then bEngOnInhDrvrAvl shall be true; otherwise, bEngOnInhDrvrAvl shall be false.
+Mutation: INCREASE_REASONING
+New Prompt: #New Requirement#:
+The system shall set the variable bEngOnInhDrvrAvl to true under the following conditions: if bNeutralActv is true and bDrvrPosNotAvlNoEngStrt is true, or if bEngStrtInh is true and bEngOnInhEna_C is true. If none of these conditions are satisfied, the variable bEngOnInhDrvrAvl shall be set to false. The determination of bEngOnInhDrvrAvl must occur only when bEngStop is true.
+===========================
+Prompt was accepted, now have 16 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that if either (noGearAct) is equal to (noGearFuCutOffInh_C) or (stPtModAct) is equal to (stPrModFuCutInh_C), then (bFuCutOffInh) shall be true; otherwise, (bFuCutOffInh) shall be false.
+Mutation: ADD_CONSTRAINTS
+New Prompt: # New Prompt:
+
+The system must guarantee that if (airPressure) is less than or equal to (minAirPressureThreshold) or (engineTemperature) exceeds (maxEngineTemperatureThreshold), then (bEngineShutdown) shall equal true; otherwise, (bEngineShutdown) shall equal false. Additionally, when (bEngineShutdown) is true, (alertSystem) must activate to notify the user. The variable (alertSystem) should reflect an active state if (bEngineShutdown) is true, and inactive otherwise.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+Done creating 16 prompts in 39.2561 seconds.
+['The system must set the value of (bCprEna) to match (bEnaAcInHvRdy) if the following conditions are met: (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. If neither condition is met, (bCprEna) must be assigned the value of (bEnaAcInHvRdyNull).', '#New Requirement#:\nThe system must evaluate the variable (stTraEngd). If (stTraEngd) is not equal to (stTraNotEngd_C), then (tqWhlAct) shall be computed as follows: (tqWhlAct) = (tqMotAct) + (tqCluAct) multiplied by (rTraInpWhl). If (stTraEngd) equals (stTraNotEngd_C), then (tqWhlAct) shall be assigned the value of (utqNullCond_C). The system should ensure this evaluation occurs each time (stTraEngd) is updated.', '## New Requirement ##  \nThe system must evaluate the following conditions: If the variable (noGearAct) equals (noGearFuCutOffInh_C), or if the variable (stPtModAct) equals (stPtModFuCutInh_C), then the variable (bFuCutOffInh) must be set to true. If neither condition is met, (bFuCutOffInh) must be set to false.', 'The system shall assign the value of (temperatureStatus) to (temperatureHigh_C) when (isOverheating) is true. If (isOverheating) is false, the system shall set (temperatureStatus) to (temperatureNormal_C) if (isNormal) is true; otherwise, it shall set (temperatureStatus) to (temperatureLow_C).', 'The system shall validate the following condition: if the percentage of social availability (percSocAvt) is less than the threshold for maximum engagement stop inhibition of the high voltage battery (percHvBattMaxEngStopInh_T), and the engine stop inhibition flag (bEngStopInh) is engaged while the engine is operating (bEngOperating), then the engine on stop inhibition priority flag (bEngOnStopInhPrio) must be set to true. If this condition is not met, the engine on stop inhibition priority flag (bEngOnStopInhPrio) must be set to false.', '#New Requirement#:\nThe system shall evaluate the following conditions: If the variable (noGearAct) matches the value of (noGearFuCutOffInh_C) or if the variable (stPtModAct) matches the value of (stPrModFuCutInh_C), then set the variable (bFuCutOffInh) to true. If neither condition is met, then set (bFuCutOffInh) to false. Each condition must be independently verified for correctness in resulting state of (bFuCutOffInh).', 'The system shall set the value of rEngAct to rTraNeut_C when (bNotGear) is true. When (bNotGear) is false, if (bRvs) is true, then rEngAct shall be calculated as the product of rGearAct and facTraRvs_C. If (bRvs) is false, then rEngAct must directly match rGearAct.', 'The system shall update the value of (stConnectionStatus) to (stConnectionStatusActive_C) when (bNetworkAvailable) is true. If (bNetworkAvailable) is false, the system shall set (stConnectionStatus) to (stConnectionStatusInactive_C) if (bConnectionError) is true; otherwise, it shall set (stConnectionStatus) to (stConnectionStatusDisconnected_C).', 'The system shall assign the value of (stAccPPos) to (stAccPPosCfmdErr1_C) if at least one of the following conditions is true: (bUsePed1) is true or (bPlauserrCfmd) is true. If both conditions are false and (bUncfmErr) is true, then (stAccPPos) shall be set to (stAccPPosUncfmdErr_C). If (bUncfmErr) is also false, (stAccPPos) shall be set to (stAccPPosOk_C).', 'The system shall verify that when the status of the current point modification activity (stPtModAct) matches the requested status from the point modification engine step (stPtModEngStpReq_C), and the present torque of the engine (tqEngAct) is below the defined maximum torque threshold (tqEngMaxStpReq_C), the indicator for the engine step request (bEngStpReq) is set to true. Conversely, if either condition is not met, the engine step request indicator (bEngStpReq) shall be set to false.', 'The system shall set the engine on stop inhibition priority flag (bEngOnStopInhPrio) to true if the following conditions are met: the percentage of social availability (percSocAvt) is less than the maximum engagement stop inhibition percentage of the high voltage battery (percHvBattMaxEngStopInh_C), the engine stop inhibition flag (bEngStopInh) is active, and the engine is running (bEngRunning). If any of these conditions are not satisfied, the flag (bEngOnStopInhPrio) shall be set to false.', 'The system must verify that when the variable (bDrvRdy) is true and the variable (CmpErrLvlIn) is exactly equal to (sysErrLvlOvrdRdy), the output variable (CmpErrLvlOvrOut) shall be assigned the value of (sysErrLvlOrd_C). Conversely, if the conditions are not met, meaning either (bDrvRdy) is false or (CmpErrLvlIn) does not equal (sysErrLvlOvrdRdy), then (CmpErrLvlOvrOut) must equal (CmpErrLvlIn).', 'The system shall assign the value of (stSensorStatus) to (stSensorActive_C) when (bSensorEnabled) is true. If (bSensorEnabled) is false, then the system shall set (stSensorStatus) to (stSensorInactive_C) if (bSensorFault) is true; if not, (stSensorStatus) shall be set to (stSensorNormal_C).', '#New Requirement#:\nThe system shall evaluate the following conditions in sequence: \n\n1. If the current state of the point modification activity (stPtModAct) is identical to the state point modification engine step request (stPtModEngStpReq_C), \n2. And if the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), \n\nIn this case, the engine step request flag (bEngStpReq) will be set to true. If either condition is not met, the engine step request flag (bEngStpReq) will be set to false. \n\nEach condition must be validated independently for testing purposes.', '#New Requirement#:\nThe system must evaluate the variable (stTraEngd) to determine its relationship with (stTraNotEngd_C). If (stTraEngd) does not equal (stTraNotEngd_C), the value of (tqWhlAct) shall be computed as follows: (tqWhlAct) = ((tqMotAct) + (tqCluAct)) * (rTraInpWhl). If (stTraEngd) equals (stTraNotEngd_C), then (tqWhlAct) shall be assigned the value of (utqNullCond_C).', '#New Requirement#:\nThe system shall set the variable bEngOnInhDrvrAvl to true under the following conditions: if bNeutralActv is true and bDrvrPosNotAvlNoEngStrt is true, or if bEngStrtInh is true and bEngOnInhEna_C is true. If none of these conditions are satisfied, the variable bEngOnInhDrvrAvl shall be set to false. The determination of bEngOnInhDrvrAvl must occur only when bEngStop is true.']
+Creating answers for 16 prompts.
+10
+Done creating answers for 16 prompts in 113.4955 seconds.
+
+-----------------------------------------------------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------
+
+### UPDATED GUIDELINES ###
+1. **No Abstract Concepts**: Refrain from incorporating abstract ideas such as "logging," "monitoring," or "auditing." Instead, focus on specific, measurable actions or conditions.
+2. **Do Not Overcomplicate**: Avoid overly complex sentences or convoluted logic that could confuse the reader or the tester.
+3. **Ensure Clarity**: Use straightforward language that can be easily understood. Ensure that the rewritten requirement is brief and to the point. Avoid unnecessary elaboration or repetition of information.
+4. **Use Explicit Variable Relationships**: Clearly define the relationships between variables without assuming prior knowledge. Specify how one variable affects another in a concrete manner.
+5. **Avoid Undefined Terms**: Do not introduce terms or variables that have not been clearly defined within the context of the requirement.
+6. **Be Testable**: Ensure that the requirement can be verified through testing. Each part of the requirement should allow for a clear pass/fail determination, but do not explicitly state how this verification should occur.
+7. **No Emotional Language**: Avoid using language that implies emotional responses or subjective interpretations; focus on factual statements.
+8. **Do Not Include Implementation Details**: Refrain from specifying how the requirement should be implemented; focus on what needs to be achieved instead.
+9. **Avoid Assumptions**: Do not make assumptions about user behavior or system state that are not clearly stated in the requirement.
+10. **Use Explicit Variable Names**: All additions to the requirement must use variable names.
+11. **Follow Naming Conventions**: Any new variables or conditions introduced should adhere to the naming conventions used in the original requirement.
+12. **Avoid Qualitative Instructions**: Do not include instructions or comments about how the requirement should be tested, validated, or confirmed. Focus solely on the requirements themselves without referencing testing methods or expected outcomes.
+13. **Assume Real-Time Updates**: Any changes to variables should be assumed to reflect in real-time within the system, and requirements should not state the need for validation or documentation of these changes in external formats such as log files.
+
+-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+Creating 10 prompts.
+10
+took 28.4450 seconds
+===========================
+Old Prompt: The system shall ensure that if the value of (AccrPPosSen1Sig) is less than 0.15 or greater than 0.85, then (bAccrPedlSenOrng) must be true. Otherwise, (bAccrPedlSenOrng) must be false.
+Mutation: CONCRETIZE
+New Prompt: The system shall set the variable (bAccrPedlSenOrng) to true when the value of (AccrPPosSen1Sig) is less than 0.15 or greater than 0.85. If the value of (AccrPPosSen1Sig) is between 0.15 and 0.85, then (bAccrPedlSenOrng) shall be set to false.
+===========================
+Prompt was accepted, now have 1 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set stIpuModReq to stIpuDchaReq_C whenever stSup is equal to stCoEssDchaReq_CA or when blpuDiReq is true. In all other cases, the system shall set stIpuModReq to stIpuModReqBefDcha.
+Mutation: CONCRETIZE
+New Prompt: The system shall assign the value of stIpuModReq to stIpuDchaReq_C when either stSup equals stCoEssDchaReq_CA or blpuDiReq is true. In all other scenarios, stIpuModReq shall be assigned the value of stIpuModReqBefDcha.
+===========================
+Prompt was accepted, now have 2 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the variable (bActvDamp) is true, the system must ensure that the variable (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampAct). Conversely, when (bActvDamp) is false, the system must ensure that (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampActNull_C).
+Mutation: DEEPEN
+New Prompt: ## New Prompt:
+When the variable (bSpeedLimit) is true, the system must ensure that the variable (currentSpeed) is capped at the value of (maxSpeedLimit). If (bSpeedLimit) is false, the system must confirm that (currentSpeed) is allowed to exceed (maxSpeedLimit) while remaining below or equal to (engineMaxSpeed).
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall set tqWhlRgnReq to the maximum of tqRgnBrkMax and tqRbcWhlRgnTar when the value of stTqWhlRgnTar is equal to stMbRgnVal_C. Otherwise, the system shall set tqWhlRgnReq to tqRgnBrkNull_C.
+Mutation: CONCRETIZE
+New Prompt: The system shall assign the value of tqWhlRgnReq to the greater of tqRgnBrkMax and tqRbcWhlRgnTar when stTqWhlRgnTar equals stMbRgnVal_C. If this condition is not met, tqWhlRgnReq shall be set to tqRgnBrkNull_C.
+===========================
+Prompt was accepted, now have 3 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set the variable stTqRgnBrkActInvld to stRgnBrkNotIni_C whenever the condition (!bRlvCompRx) is true. If the condition (!bRlvCompRx) is false, the system shall determine the value of stTqRgnBrkActInvld based on the following criteria: if (bRgnBrkDiReq) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; otherwise, if (bRgnBrkDiReq) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+Mutation: FRESH_START
+New Prompt: The system shall assign the variable stTqRgnBrkActInvld to stRgnBrkActive_C when the condition (bRlvCompRx) is true. When the condition (bRlvCompRx) is false, the value of stTqRgnBrkActInvld shall be determined by checking the variable bRgnBrkStatus. If (bRgnBrkStatus) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkInactive_C; if (bRgnBrkStatus) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkDefault_C.
+===========================
+Prompt was accepted, now have 4 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+Mutation: DEEPEN
+New Prompt: ## New Prompt ##
+
+When the condition (bActivateBrkPedlValidDet) is true, the system must guarantee that the value of bBrkPedlValid is continuously equal to uActivateBrkPedlValid_C. Conversely, when (bActivateBrkPedlValidDet) is false, the system must adhere to the following logic: if (bBrkPressPercCalculation) is true, then bBrkPedlValid must be assigned the value of bBrkCylValid; otherwise, bBrkPedlValid must be assigned the value of bBrkPedlSensorValid.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: FRESH_START
+New Prompt: The system must set the value of (bCprEna) to (bEnaAcInHvRdy) if both (CprDlReqd) is true and (bCprEnaRed) is false. If either condition is not met, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+===========================
+Prompt was accepted, now have 5 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set the variable stTqRgnBrkActInvld to stRgnBrkNotIni_C whenever the condition (!bRlvCompRx) is true. If the condition (!bRlvCompRx) is false, the system shall determine the value of stTqRgnBrkActInvld based on the following criteria: if (bRgnBrkDiReq) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; otherwise, if (bRgnBrkDiReq) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+Mutation: INCREASE_REASONING
+New Prompt: ## New Requirement ##
+
+The system shall update the variable stTqRgnBrkActInvld to the value of stRgnBrkNotIni_C when the variable bRlvCompRx is set to false. When bRlvCompRx is true, the value of stTqRgnBrkActInvld shall be determined as follows: if the variable bRgnBrkDiReq is true, then set stTqRgnBrkActInvld to stRgnBrkFlt_C. If bRgnBrkDiReq is false, stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+===========================
+Prompt was accepted, now have 6 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the system must ensure that the value of stVehGndSpd is set to stSigErrGndSpd_C. 
+
+If ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the system must evaluate the following conditions: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. 
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be set to bVehSpdDirSign.
+Mutation: COMPLICATE
+New Prompt: # New Prompt:
+
+When the condition ((stVehGndSpdSigPath)) equals (bErrGndSpd_C), the system shall update the value of stVehGndSpd to stSigErrGndSpd_C.
+
+When ((stVehGndSpdSigPath)) does not equal (bErrGndSpd_C), the system shall assess the following criteria: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then the system shall assign the value of stVehGndSpd to stNotSigGndSpd_C.
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd shall be modified to match bVehSpdDirSign. 
+
+Furthermore, any transition of values for stVehGndSpd must occur instantaneously within the system without delays or errors resulting from the state of ((stVehGndSpdSigPath)).
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall ensure that when (bNotGear) is true, the value of rEngAct must always equal rTraNeut_C. In cases where (bNotGear) is false, the system shall implement the following logic: if (bRvs) is true, then rEngAct must equal (rGearAct) multiplied by (facTraRvs_C); otherwise, rEngAct shall equal rGearAct.
+Mutation: COMPLICATE
+New Prompt: The system shall guarantee that when the variable (bNotGear) is true, the value of (rEngAct) must consistently match (rTraNeut_C). In scenarios where (bNotGear) is false, the system shall execute the following conditional logic: if (bRvs) is true, then (rEngAct) must be computed as the product of (rGearAct) and (facTraRvs_C); if (bRvs) is false, then (rEngAct) must equal (rGearAct). Additionally, the system shall ensure that updates to (rEngAct) are reflected instantaneously upon any changes to either (rGearAct) or (facTraRvs_C) without the need for additional actions.
+===========================
+Prompt was accepted, now have 7 good prompts.
+Creating new prompt.
+
+Iteration: 0
+10
+took 41.6609 seconds
+===========================
+Old Prompt: The system shall ensure that if the current state of the point modification activity (stPtModAct) is equal to the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is less than the maximum torque step request (tqEngMaxStpReq_C), then the engine step request flag (bEngStpReq) will be true; otherwise, the engine step request flag (bEngStpReq) will be false.
+Mutation: CONCRETIZE
+New Prompt: # New Prompt:
+
+The system shall set the engine step request flag (bEngStpReq) to true if the current state of the point modification activity (stPtModAct) matches the state point modification engine step request (stPtModEngStpReq_C) and the current torque of the engine activity (tqEngAct) is lower than the maximum torque step request (tqEngMaxStpReq_C). If either condition is not met, the engine step request flag (bEngStpReq) will be set to false.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall ensure that if the following conditions are met: either (bNeutralActv is true and bDrvrPosNotAvlNoEngStrt is true) or (bEngStrtInh is true and bEngOnInhEna_C is true), and bEngStop is true, then bEngOnInhDrvrAvl shall be true; otherwise, bEngOnInhDrvrAvl shall be false.
+Mutation: INCREASE_REASONING
+New Prompt: ## New Prompt:  
+The system shall set the variable bEngOnInhDrvrAvl as follows: If the variable bNeutralActv equals true and the variable bDrvrPosNotAvlNoEngStrt equals true, or if the variable bEngStrtInh equals true and the variable bEngOnInhEna_C equals true, then the variable bEngStop must also equal true for bEngOnInhDrvrAvl to be set to true. If any of these conditions are not met, then bEngOnInhDrvrAvl shall be set to false.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: When the variable (bActvDamp) is true, the system must ensure that the variable (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampAct). Conversely, when (bActvDamp) is false, the system must ensure that (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampActNull_C).
+Mutation: COMPLICATE
+New Prompt: When the variable (bCoolingActive) is true, the system must validate that the variable (tqCoolingStatus) is set to the minimum of (tqCurrentTemperature) and (tqTargetCoolingTemperature) plus (tqCoolingAdjustment). Conversely, when (bCoolingActive) is false, the system must validate that (tqCoolingStatus) is equal to the minimum of (tqCurrentTemperature) and (tqTargetCoolingTemperature) plus (tqCoolingAdjustmentNull).
+===========================
+Prompt was accepted, now have 8 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the variable (bActvDamp) is true, the system must ensure that the variable (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampAct). Conversely, when (bActvDamp) is false, the system must ensure that (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampActNull_C).
+Mutation: CONCRETIZE
+New Prompt: When the variable (bActvDamp) is true, the system must set the variable (tqMotActWoActvDamp) to the greater value between (tqMotAct) and the difference of (tqMotActWoDamp_C) and (tqActvDampAct). When (bActvDamp) is false, the system must set (tqMotActWoActvDamp) to the greater value between (tqMotAct) and the difference of (tqMotActWoDamp_C) and (tqActvDampActNull_C).
+===========================
+Prompt was accepted, now have 9 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+Mutation: SWITCH_TOPIC
+New Prompt: When the condition (bActvtBrkPedlValdDet) is true, the system must ensure that the value of bBrkPedlVald is always equal to uActvtBrkPedlVald_C. Conversely, when (bActvtBrkPedlValdDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlVald must be set to bBrkCylVald; otherwise, bBrkPedlVald must be set to bBrkPedlSenVald.
+===========================
+Prompt was accepted, now have 10 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+Mutation: COMPLICATE
+New Prompt: When the variable (bDeactvtBrkPedlInvldDet) evaluates to true, the system shall set the value of variable bBrkPedlInvld to be identical to the value of variable uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) evaluates to false, the system will perform the following actions: if (bBrkPrsPercCalcn) is true, the variable bBrkPedlInvld must take the value of bBrkCylInvld; if (bBrkPrsPercCalcn) is false, then bBrkPedlInvld must be assigned the value of bBrkPedlSenInvld, ensuring that the appropriate value is always set based on the conditions defined.
+===========================
+Prompt was accepted, now have 11 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set the variable stTqRgnBrkActInvld to stRgnBrkNotIni_C whenever the condition (!bRlvCompRx) is true. If the condition (!bRlvCompRx) is false, the system shall determine the value of stTqRgnBrkActInvld based on the following criteria: if (bRgnBrkDiReq) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; otherwise, if (bRgnBrkDiReq) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+Mutation: INCREASE_REASONING
+New Prompt: ## New Requirement ##
+
+The system shall update the variable stTqRgnBrkActInvld to the value of stRgnBrkNotIni_C when the variable bRlvCompRx is evaluated as false. When bRlvCompRx is evaluated as true, the system shall assess the value of stTqRgnBrkActInvld based on the variable bRgnBrkDiReq. If bRgnBrkDiReq is true, stTqRgnBrkActInvld shall be assigned the value of stRgnBrkFlt_C. If bRgnBrkDiReq is false, stTqRgnBrkActInvld shall be assigned the value of stRgnBrkNorm_C.
+===========================
+Prompt was accepted, now have 12 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that when (bUseDoorSeatSig_C) is true, the value of bDrvrOut must always be determined by the expression ((!bDrvrInp) & (bDrvrOutVeh) & (bDrvRdy)). Conversely, when (bUseDoorSeatSig_C) is false, the value of bDrvrOut shall be equal to bDoorSeatSig.
+Mutation: DEEPEN
+New Prompt: The system shall guarantee that when (bUseWindowSignal_C) is true, the value of bPassengerOut must always be calculated using the expression ((!bPassengerInp) & (bPassengerOutVeh) & (bPassengerReady)). Conversely, when (bUseWindowSignal_C) is false, the value of bPassengerOut shall be equal to bWindowSignal.
+===========================
+Prompt was accepted, now have 13 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the system must ensure that the value of stVehGndSpd is set to stSigErrGndSpd_C. 
+
+If ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the system must evaluate the following conditions: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. 
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be set to bVehSpdDirSign.
+Mutation: INCREASE_REASONING
+New Prompt: When the value of ((stVehGndSpdSigPath)) equals (bErrGndSpd_C), then set the value of (stVehGndSpd) to (stSigErrGndSpd_C).
+
+If ((stVehGndSpdSigPath)) does not equal (bErrGndSpd_C), evaluate these conditions in order:
+
+1. If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), the value of (stVehGndSpd) must be assigned to (stNotSigGndSpd_C).
+   
+2. If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then assign (stVehGndSpd) to (bVehSpdDirSign). 
+
+All conditions must be processed sequentially to determine the final value of (stVehGndSpd).
+===========================
+Prompt was accepted, now have 14 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall always ensure that when (bPwrCprSignChg_C) is true, if (bPwrCprActEnaMan_C) is also true, then the value of pwrCprAct shall be calculated as the gain of the sum of (pwrCprFrnAct) and (pwrCprReAct) with a factor of -1. If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct). 
+
+In cases where (bPwrCprSignChg_C) is false, the system shall ensure that if (bPwrCprActEnaMan_C) is true, then pwrCprAct shall be the sum of (pwrCprFrnAct) and (pwrCprReAct). If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall again be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct).
+Mutation: CONCRETIZE
+New Prompt: ## New Prompt ##
+The system shall update the value of pwrCprAct based on the state of (bPwrCprSignChg_C) and (bPwrCprActEnaMan_C) as follows: 
+
+1. When (bPwrCprSignChg_C) is true:
+   - If (bPwrCprActEnaMan_C) is true, set pwrCprAct to -1 * (pwrCprFrnAct + pwrCprReAct).
+   - If (bPwrCprActEnaMan_C) is false, set pwrCprAct to min(pwrCprFrnAct, pwrCprReAct).
+  
+2. When (bPwrCprSignChg_C) is false:
+   - If (bPwrCprActEnaMan_C) is true, set pwrCprAct to pwrCprFrnAct + pwrCprReAct.
+   - If (bPwrCprActEnaMan_C) is false, set pwrCprAct to min(pwrCprFrnAct, pwrCprReAct).
+
+The system must ensure that these conditions update pwrCprAct in real time based on changes to the input variables.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+Done creating 14 prompts in 70.1409 seconds.
+['The system shall set the variable (bAccrPedlSenOrng) to true when the value of (AccrPPosSen1Sig) is less than 0.15 or greater than 0.85. If the value of (AccrPPosSen1Sig) is between 0.15 and 0.85, then (bAccrPedlSenOrng) shall be set to false.', 'The system shall assign the value of stIpuModReq to stIpuDchaReq_C when either stSup equals stCoEssDchaReq_CA or blpuDiReq is true. In all other scenarios, stIpuModReq shall be assigned the value of stIpuModReqBefDcha.', 'The system shall assign the value of tqWhlRgnReq to the greater of tqRgnBrkMax and tqRbcWhlRgnTar when stTqWhlRgnTar equals stMbRgnVal_C. If this condition is not met, tqWhlRgnReq shall be set to tqRgnBrkNull_C.', 'The system shall assign the variable stTqRgnBrkActInvld to stRgnBrkActive_C when the condition (bRlvCompRx) is true. When the condition (bRlvCompRx) is false, the value of stTqRgnBrkActInvld shall be determined by checking the variable bRgnBrkStatus. If (bRgnBrkStatus) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkInactive_C; if (bRgnBrkStatus) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkDefault_C.', 'The system must set the value of (bCprEna) to (bEnaAcInHvRdy) if both (CprDlReqd) is true and (bCprEnaRed) is false. If either condition is not met, (bCprEna) must be set to (bEnaAcInHvRdyNull).', '## New Requirement ##\n\nThe system shall update the variable stTqRgnBrkActInvld to the value of stRgnBrkNotIni_C when the variable bRlvCompRx is set to false. When bRlvCompRx is true, the value of stTqRgnBrkActInvld shall be determined as follows: if the variable bRgnBrkDiReq is true, then set stTqRgnBrkActInvld to stRgnBrkFlt_C. If bRgnBrkDiReq is false, stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.', 'The system shall guarantee that when the variable (bNotGear) is true, the value of (rEngAct) must consistently match (rTraNeut_C). In scenarios where (bNotGear) is false, the system shall execute the following conditional logic: if (bRvs) is true, then (rEngAct) must be computed as the product of (rGearAct) and (facTraRvs_C); if (bRvs) is false, then (rEngAct) must equal (rGearAct). Additionally, the system shall ensure that updates to (rEngAct) are reflected instantaneously upon any changes to either (rGearAct) or (facTraRvs_C) without the need for additional actions.', 'When the variable (bCoolingActive) is true, the system must validate that the variable (tqCoolingStatus) is set to the minimum of (tqCurrentTemperature) and (tqTargetCoolingTemperature) plus (tqCoolingAdjustment). Conversely, when (bCoolingActive) is false, the system must validate that (tqCoolingStatus) is equal to the minimum of (tqCurrentTemperature) and (tqTargetCoolingTemperature) plus (tqCoolingAdjustmentNull).', 'When the variable (bActvDamp) is true, the system must set the variable (tqMotActWoActvDamp) to the greater value between (tqMotAct) and the difference of (tqMotActWoDamp_C) and (tqActvDampAct). When (bActvDamp) is false, the system must set (tqMotActWoActvDamp) to the greater value between (tqMotAct) and the difference of (tqMotActWoDamp_C) and (tqActvDampActNull_C).', 'When the condition (bActvtBrkPedlValdDet) is true, the system must ensure that the value of bBrkPedlVald is always equal to uActvtBrkPedlVald_C. Conversely, when (bActvtBrkPedlValdDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlVald must be set to bBrkCylVald; otherwise, bBrkPedlVald must be set to bBrkPedlSenVald.', 'When the variable (bDeactvtBrkPedlInvldDet) evaluates to true, the system shall set the value of variable bBrkPedlInvld to be identical to the value of variable uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) evaluates to false, the system will perform the following actions: if (bBrkPrsPercCalcn) is true, the variable bBrkPedlInvld must take the value of bBrkCylInvld; if (bBrkPrsPercCalcn) is false, then bBrkPedlInvld must be assigned the value of bBrkPedlSenInvld, ensuring that the appropriate value is always set based on the conditions defined.', '## New Requirement ##\n\nThe system shall update the variable stTqRgnBrkActInvld to the value of stRgnBrkNotIni_C when the variable bRlvCompRx is evaluated as false. When bRlvCompRx is evaluated as true, the system shall assess the value of stTqRgnBrkActInvld based on the variable bRgnBrkDiReq. If bRgnBrkDiReq is true, stTqRgnBrkActInvld shall be assigned the value of stRgnBrkFlt_C. If bRgnBrkDiReq is false, stTqRgnBrkActInvld shall be assigned the value of stRgnBrkNorm_C.', 'The system shall guarantee that when (bUseWindowSignal_C) is true, the value of bPassengerOut must always be calculated using the expression ((!bPassengerInp) & (bPassengerOutVeh) & (bPassengerReady)). Conversely, when (bUseWindowSignal_C) is false, the value of bPassengerOut shall be equal to bWindowSignal.', 'When the value of ((stVehGndSpdSigPath)) equals (bErrGndSpd_C), then set the value of (stVehGndSpd) to (stSigErrGndSpd_C).\n\nIf ((stVehGndSpdSigPath)) does not equal (bErrGndSpd_C), evaluate these conditions in order:\n\n1. If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), the value of (stVehGndSpd) must be assigned to (stNotSigGndSpd_C).\n   \n2. If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then assign (stVehGndSpd) to (bVehSpdDirSign). \n\nAll conditions must be processed sequentially to determine the final value of (stVehGndSpd).']
+Creating answers for 14 prompts.
+10
+Done creating answers for 14 prompts in 115.1977 seconds.
+
+-------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------
+### UPDATED GUIDELINES ###
+    1. **No Abstract Concepts**: Refrain from incorporating abstract ideas such as "logging," "monitoring," "auditing," or "validation." Instead, focus on specific, measurable actions or conditions.
+    2. **Do Not Overcomplicate**: Avoid overly complex sentences or convoluted logic that could confuse the reader or the tester.
+    3. **Ensure Clarity**: Use straightforward language that can be easily understood. Ensure that the rewritten requirement is brief and to the point. Avoid unnecessary elaboration or repetition of information.
+    4. **Use Explicit Variable Relationships**: Clearly define the relationships between variables without assuming prior knowledge. Specify how one variable affects another in a concrete manner.
+    5. **Avoid Undefined Terms**: Do not introduce terms or variables that have not been clearly defined within the context of the requirement.
+    6. **Be Testable**: Ensure that the requirement can be verified through testing. Each part of the requirement should allow for a clear pass/fail determination. Do not explicitly state how this verification should occur or that each condition should be validated independently.
+    7. **No Emotional Language**: Avoid using language that implies emotional responses or subjective interpretations; focus on factual statements.
+    8. **Do Not Include Implementation Details**: Refrain from specifying how the requirement should be implemented or that updates to variables will be reflected immediately; focus on what needs to be achieved instead.
+    9. **Avoid Assumptions**: Do not make assumptions about user behavior or system state that are not clearly stated in the requirement.
+    10. **Use Explicit Variable Names**: All additions to the requirement must use variable names.
+    11. **Follow Naming Conventions**: Any new variables or conditions introduced should adhere to the naming conventions used in the original requirement.
+    12. **Avoid Qualitative Instructions**: Do not include instructions or comments about how the requirement should be tested, validated, or confirmed. Do not demand that changes to variables be reflected in real time. Focus solely on the requirements themselves without referencing testing methods or expected outcomes.
+    13. **No Testing Instructions**: Avoid instructions about how the requirement should be tested, independently or otherwise. The focus should be on the requirement itself, not the testing process.
+    14. **Assume Real-time Updates**: It should be assumed that any changes to variables will be reflected in real-time, hence this should not be stated explicitly in the requirement.
+
+
+
+-----------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------
+
+Creating 10 prompts.
+10
+took 21.3524 seconds
+===========================
+Old Prompt: The system shall ensure that if the value of (AccrPPosSen1Sig) is less than 0.15 or greater than 0.85, then (bAccrPedlSenOrng) must be true. Otherwise, (bAccrPedlSenOrng) must be false.
+Mutation: ADD_CONSTRAINTS
+New Prompt: The system shall ensure that if the value of (AccrPPosSen1Sig) is less than 0.15 or greater than 0.85, then (bAccrPedlSenOrng) is set to true. If (AccrPPosSen1Sig) is between 0.15 and 0.85, then (bAccrPedlSenOrng) is set to false. Additionally, if (AccrPPosSen1Sig) equals 0.5, then (bAccrPedlSenOrng) must remain false regardless of any previous conditions.
+===========================
+Prompt was accepted, now have 1 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: INCREASE_REASONING
+New Prompt: ## New Requirement ##
+
+The system shall update the value of (bCprEna) under the following conditions: 
+
+1. If (CprDlReqd) is false and (bCprEnaRed) is true, then set (bCprEna) to (bEnaAcInHvRdy).
+2. If (bDrvRdy) is true and the first condition is not met, then set (bCprEna) to (bEnaAcInHvRdy).
+3. If neither of the above conditions are satisfied, then set (bCprEna) to (bEnaAcInHvRdyNull).
+
+The system must evaluate and execute these updates immediately based on the current states of (CprDlReqd), (bCprEnaRed), and (bDrvRdy).
+===========================
+Prompt was accepted, now have 2 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system must ensure that the value of (bCprEna) is set to (bEnaAcInHvRdy) if either (CprDlReqd) is false and (bCprEnaRed) is true, or (bDrvRdy) is true. In all other cases, (bCprEna) must be set to (bEnaAcInHvRdyNull).
+Mutation: FRESH_START
+New Prompt: The system must set the value of (bCprEna) to (bEnaAcInHvRdy) when (CprDlReqd) is false and (bCprEnaRed) is true, or when (bDrvRdy) is true. In all other situations, (bCprEna) must be assigned the value of (bEnaAcInHvRdyNull).
+===========================
+Prompt was accepted, now have 3 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall always ensure that when (bPwrCprSignChg_C) is true, if (bPwrCprActEnaMan_C) is also true, then the value of pwrCprAct shall be calculated as the gain of the sum of (pwrCprFrnAct) and (pwrCprReAct) with a factor of -1. If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct). 
+
+In cases where (bPwrCprSignChg_C) is false, the system shall ensure that if (bPwrCprActEnaMan_C) is true, then pwrCprAct shall be the sum of (pwrCprFrnAct) and (pwrCprReAct). If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall again be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct).
+Mutation: SWITCH_TOPIC
+New Prompt: # New Prompt:
+The system shall ensure that when (bTempThresholdExceed_C) is true, if (bCoolingSystemActive_C) is also true, then the value of coolingSystemOutput shall be calculated as the difference between (maxCoolingCapacity) and (ambientTemperature). If (bCoolingSystemActive_C) is false, then coolingSystemOutput shall be set to zero. 
+
+In cases where (bTempThresholdExceed_C) is false, the system shall ensure that if (bCoolingSystemActive_C) is true, then coolingSystemOutput shall be calculated as (maxCoolingCapacity) minus (ambientTemperature). If (bCoolingSystemActive_C) is false, then coolingSystemOutput shall remain at zero.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: When the variable (bActvDamp) is true, the system must ensure that the variable (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampAct). Conversely, when (bActvDamp) is false, the system must ensure that (tqMotActWoActvDamp) is equal to the maximum of (tqMotAct) and (tqMotActWoDamp_C) minus (tqActvDampActNull_C).
+Mutation: INCREASE_REASONING
+New Prompt: ## New Requirement ##
+
+When the variable (bActvDamp) is set to true, the variable (tqMotActWoActvDamp) must be calculated as the greater value between (tqMotAct) and (tqMotActWoDamp_C) decreased by (tqActvDampAct). If (bActvDamp) is set to false, then (tqMotActWoActvDamp) must be determined as the higher value between (tqMotAct) and (tqMotActWoDamp_C) decreased by (tqActvDampActNull_C).
+===========================
+Prompt was accepted, now have 4 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall calculate the engine torque requirement (tqEngReq) based on the wheel engine torque requirements and the transmission input wheel ratio. When the condition (bEngReqFast) is true, the engine torque requirement shall be equal to the wheel engine torque requirement for fast conditions (tqWhlEngReqFast) divided by the transmission input wheel ratio (rTraInpWhl). If (bEngReqFast) is false, the engine torque requirement shall be equal to the wheel engine torque requirement for slow conditions (tqWhlEngReqSlow) divided by the transmission input wheel ratio (rTraInpWhl).
+Mutation: SWITCH_TOPIC
+New Prompt: The system shall determine the fuel flow rate requirement (fFlowRateReq) based on the combustion fuel flow requirements and the air-fuel ratio of the engine. When the condition (bHighPerformance) is true, the fuel flow rate requirement shall be equal to the combustion fuel flow requirement for high-performance conditions (fCombFuelFlowHigh) multiplied by the air-fuel ratio (aFuelRatio). If (bHighPerformance) is false, the fuel flow rate requirement shall be equal to the combustion fuel flow requirement for standard conditions (fCombFuelFlowStandard) multiplied by the air-fuel ratio (aFuelRatio).
+===========================
+Prompt was accepted, now have 5 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the system must ensure that the value of stVehGndSpd is set to stSigErrGndSpd_C. 
+
+If ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the system must evaluate the following conditions: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. 
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be set to bVehSpdDirSign.
+Mutation: CONCRETIZE
+New Prompt: ## New Requirement ##
+
+When the value of `stVehGndSpdSigPath` matches `bErrGndSpd_C`, the system must assign the value of `stSigErrGndSpd_C` to `stVehGndSpd`. 
+
+If `stVehGndSpdSigPath` does not match `bErrGndSpd_C`, the system must evaluate the following criteria:
+- If `stVehGndSpdSigPath` is greater than or equal to `bThrGndSpd_C`, then `stVehGndSpd` must be updated to `stNotSigGndSpd_C`.
+- If `stVehGndSpdSigPath` is less than `bThrGndSpd_C`, then `stVehGndSpd` must be updated to `bVehSpdDirSign`.
+===========================
+Prompt was accepted, now have 6 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if either (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C), then bGearEngd shall be true; otherwise, bGearEngd shall be false.
+Mutation: FRESH_START
+New Prompt: The system shall establish that if (stTraEngd matches stTraFwdEngd_C and stTraEngdTar matches stTraEngdTarFwd_C) or (stTraEngd matches stTraRvsEngd_C and stTraEngdTar matches stTraEngdTarRvs_C), then the variable bGearEngd shall equal true; otherwise, bGearEngd shall equal false.
+===========================
+Prompt was accepted, now have 7 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When (bEvOn) is true, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHybNull_C)) are met, then (bEngOnAftHybPrio) shall be true. 
+
+If the above conditions are not met, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHyb_C)) are met, then (bEngOnAftHybPrio) shall still be true.
+Mutation: ADD_CONSTRAINTS
+New Prompt: # New Prompt:
+
+When (bEvOn) is true, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bActive) AND (tiEngOffAftHyb_C)) are met, then (bEngOffAftHybPrio) shall be true.
+
+If the above conditions are not met, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bActive) AND (tiEngOffHyb_C)) are met, then (bEngOffAftHybPrio) shall still be true.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if the percentage of social availability (percSocAvt) is less than the maximum engagement stop inhibition percentage of the high voltage battery (percHvBattMaxEngStopInh_C), and the engine stop inhibition flag (bEngStopInh) is active while the engine is running (bEngRunning), then the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be true. Otherwise, the engine on stop inhibition priority flag (bEngOnStopInhPrio) shall be false.
+Mutation: DEEPEN
+New Prompt: The system shall meet the following condition: if the percentage of battery charge (percBattCharge) is below the reserved capacity threshold (percBattReservedCapThreshold_C), and the power distribution flag (bPowerDistributionActive) is active while the system is online (bSystemOnline), then the power efficiency alert flag (bPowerEfficiencyAlert) shall be true. Otherwise, the power efficiency alert flag (bPowerEfficiencyAlert) shall be false.
+===========================
+Prompt was accepted, now have 8 good prompts.
+Creating new prompt.
+
+Iteration: 0
+10
+took 23.7535 seconds
+===========================
+Old Prompt: When (bEvOn) is true, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHybNull_C)) are met, then (bEngOnAftHybPrio) shall be true. 
+
+If the above conditions are not met, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHyb_C)) are met, then (bEngOnAftHybPrio) shall still be true.
+Mutation: INCREASE_REASONING
+New Prompt: # New Prompt:
+When (bEvOn) is true, the system shall verify that if the condition (stPtModReq) equals (stPtModReqHyb_C) and (bNeutral) is true, then (bEngOnAftHybPrio) must also be true if (tiEngOnAftHybNull_C) is true.
+
+Additionally, if the condition (stPtModReq) equals (stPtModReqHyb_C) and (bNeutral) remains true, then (bEngOnAftHybPrio) shall also be true if (tiEngOnAftHyb_C) is true.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall set the variable stTqRgnBrkActInvld to stRgnBrkNotIni_C whenever the condition (!bRlvCompRx) is true. If the condition (!bRlvCompRx) is false, the system shall determine the value of stTqRgnBrkActInvld based on the following criteria: if (bRgnBrkDiReq) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; otherwise, if (bRgnBrkDiReq) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+Mutation: DEEPEN
+New Prompt: The system shall assign the value of stTqRgnBrkActInvld to stRgnBrkRcv_C when the condition (bRgnBrkRcvReq) is true. If (bRgnBrkRcvReq) is false, the system shall evaluate the value of stTqRgnBrkActInvld based on the following criteria: if (bRgnBrkFltReq) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; otherwise, stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+===========================
+Prompt was accepted, now have 9 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if either (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C), then bGearEngd shall be true; otherwise, bGearEngd shall be false.
+Mutation: CONCRETIZE
+New Prompt: The system shall set the variable bGearEngd to true if the following condition is satisfied: (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C). If the condition is not satisfied, the system shall set bGearEngd to false.
+===========================
+Prompt was accepted, now have 10 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall always ensure that when (bPwrCprSignChg_C) is true, if (bPwrCprActEnaMan_C) is also true, then the value of pwrCprAct shall be calculated as the gain of the sum of (pwrCprFrnAct) and (pwrCprReAct) with a factor of -1. If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct). 
+
+In cases where (bPwrCprSignChg_C) is false, the system shall ensure that if (bPwrCprActEnaMan_C) is true, then pwrCprAct shall be the sum of (pwrCprFrnAct) and (pwrCprReAct). If (bPwrCprActEnaMan_C) is false, then pwrCprAct shall again be set to the minimum of (pwrCprFrnAct) and (pwrCprReAct).
+Mutation: SWITCH_TOPIC
+New Prompt: The system shall ensure that when (bTempCprSignChg_C) is true, if (bTempCprActEnaMan_C) is also true, then the value of tempCprAct shall be calculated as the difference between (tempCprFrnAct) and (tempCprReAct) with a factor of 2. If (bTempCprActEnaMan_C) is false, then tempCprAct shall be set to the maximum of (tempCprFrnAct) and (tempCprReAct).
+
+In cases where (bTempCprSignChg_C) is false, the system shall ensure that if (bTempCprActEnaMan_C) is true, then tempCprAct shall be the difference between (tempCprFrnAct) and (tempCprReAct) without any factor. If (bTempCprActEnaMan_C) is false, then tempCprAct shall again be set to the maximum of (tempCprFrnAct) and (tempCprReAct).
+===========================
+Prompt was accepted, now have 11 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall ensure that the condition is met: if either (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C), then bGearEngd shall be true; otherwise, bGearEngd shall be false.
+Mutation: DEEPEN
+New Prompt: The system shall determine the status of the variable bGearEngd based on the following conditions: if the variable stTraEngd is equal to stTraFwdEngd_C and the variable stTraEngdTar is equal to stTraEngdTarFwd_C, then bGearEngd shall be true. Alternatively, if stTraEngd is equal to stTraRvsEngd_C and stTraEngdTar is equal to stTraEngdTarRvs_C, then bGearEngd shall also be true. In all other cases, bGearEngd shall be false.
+===========================
+Prompt was accepted, now have 12 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set the variable stTqRgnBrkActInvld to stRgnBrkNotIni_C whenever the condition (!bRlvCompRx) is true. If the condition (!bRlvCompRx) is false, the system shall determine the value of stTqRgnBrkActInvld based on the following criteria: if (bRgnBrkDiReq) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; otherwise, if (bRgnBrkDiReq) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+Mutation: DEEPEN
+New Prompt: The system shall assign the variable stTqRgnBrkActInvld to stRgnBrkNotIni_C when the condition (bRlvCompRx) is false. If the condition (bRlvCompRx) is true, then the value of stTqRgnBrkActInvld shall be determined such that if (bRgnBrkDiReq) is true, stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; if (bRgnBrkDiReq) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.
+===========================
+Prompt was accepted, now have 13 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: The system shall set tqPreCtrlCh to nMotAct when either bldCtlActv or bOilPmpOvrldActv_C is active, and when stPtModAct is equal to stEngPreCtrlOilPmp_C. In all other cases, the system shall set tqPreCtrlCh to tqEngPreCtlOilPmp_c.
+Mutation: CONCRETIZE
+New Prompt: The system shall assign the value of nMotAct to tqPreCtrlCh when either bldCtlActv is true or bOilPmpOvrldActv_C is true, and stPtModAct equals stEngPreCtrlOilPmp_C. In all other scenarios, the value of tqPreCtrlCh shall be set to tqEngPreCtlOilPmp_c.
+===========================
+Prompt was accepted, now have 14 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the system must ensure that the value of stVehGndSpd is set to stSigErrGndSpd_C. 
+
+If ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the system must evaluate the following conditions: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. 
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be set to bVehSpdDirSign.
+Mutation: DEEPEN
+New Prompt: When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the value of stVehGndSpd must be updated to the value of stSigErrGndSpd_C. 
+
+If ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the following actions must occur: 
+- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. 
+- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be assigned the value of bVehSpdDirSign.
+
+Additionally, when ((stVehAcceleration)) exceeds (bMaxAcceleration_C), the system must set ((stVehGndSpd)) to (0). If ((stVehAcceleration)) is less than or equal to (bMaxAcceleration_C), no changes to ((stVehGndSpd)) are necessary.
+===========================
+Prompt was accepted, now have 15 good prompts.
+Creating new prompt.
+
+===========================
+Old Prompt: When (bEvOn) is true, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHybNull_C)) are met, then (bEngOnAftHybPrio) shall be true. 
+
+If the above conditions are not met, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHyb_C)) are met, then (bEngOnAftHybPrio) shall still be true.
+Mutation: ADD_CONSTRAINTS
+New Prompt: # New Prompt:
+When (bEvOn) is true, the system shall ensure that if the conditions (((stPtModReq) equals (stPtModReqHyb_C)) AND (bNeutral) AND (tiEngOnAftHybNull_C)) are met, then (bEngOnAftHybPrio) shall be true.
+
+If the above conditions are not met, the system shall ensure that if the condition ((stPtModReq) equals (stPtModReqHyb_C)) is met, along with at least one of the conditions ((bNeutral) OR (tiEngOnAftHyb_C)), then (bEngOnAftHybPrio) shall be true. 
+
+Additionally, if (bEvOn) is false, the system shall ensure that (bEngOnAftHybPrio) remains false.
+===========================
+Mutation rejected, will try again. Reason: prompt leaked 3
+
+===========================
+Old Prompt: The system shall ensure that if the following conditions are met: the vehicle crash detection is not invalid (bVehCrshDetdInvld is false), the vehicle crash is detected (bVehCrshDetd is true), the ignition is on (bKeyIgOn is true), and the crash detection is active (bCrshDetActv_C is true), then the crash activation (bCrshActv) must be true. In all other cases, the crash activation (bCrshActv) shall be false.
+Mutation: ADD_CONSTRAINTS
+New Prompt: The system shall establish that when the following conditions are satisfied: the vehicle speed exceeds 30 km/h (vVehSpd > 30), the engine temperature is within normal limits (tEngTemp < 100), the brake pedal is not pressed (bBrkPedlPrsd is false), and the road surface is dry (bRdSurfDry is true), then the active cruise control (bActvCrzCntrl) must be true. In all other instances, the active cruise control (bActvCrzCntrl) shall be false.
+===========================
+Prompt was accepted, now have 16 good prompts.
+Creating new prompt.
+
+Done creating 16 prompts in 45.1242 seconds.
+['The system shall ensure that if the value of (AccrPPosSen1Sig) is less than 0.15 or greater than 0.85, then (bAccrPedlSenOrng) is set to true. If (AccrPPosSen1Sig) is between 0.15 and 0.85, then (bAccrPedlSenOrng) is set to false. Additionally, if (AccrPPosSen1Sig) equals 0.5, then (bAccrPedlSenOrng) must remain false regardless of any previous conditions.', '## New Requirement ##\n\nThe system shall update the value of (bCprEna) under the following conditions: \n\n1. If (CprDlReqd) is false and (bCprEnaRed) is true, then set (bCprEna) to (bEnaAcInHvRdy).\n2. If (bDrvRdy) is true and the first condition is not met, then set (bCprEna) to (bEnaAcInHvRdy).\n3. If neither of the above conditions are satisfied, then set (bCprEna) to (bEnaAcInHvRdyNull).\n\nThe system must evaluate and execute these updates immediately based on the current states of (CprDlReqd), (bCprEnaRed), and (bDrvRdy).', 'The system must set the value of (bCprEna) to (bEnaAcInHvRdy) when (CprDlReqd) is false and (bCprEnaRed) is true, or when (bDrvRdy) is true. In all other situations, (bCprEna) must be assigned the value of (bEnaAcInHvRdyNull).', '## New Requirement ##\n\nWhen the variable (bActvDamp) is set to true, the variable (tqMotActWoActvDamp) must be calculated as the greater value between (tqMotAct) and (tqMotActWoDamp_C) decreased by (tqActvDampAct). If (bActvDamp) is set to false, then (tqMotActWoActvDamp) must be determined as the higher value between (tqMotAct) and (tqMotActWoDamp_C) decreased by (tqActvDampActNull_C).', 'The system shall determine the fuel flow rate requirement (fFlowRateReq) based on the combustion fuel flow requirements and the air-fuel ratio of the engine. When the condition (bHighPerformance) is true, the fuel flow rate requirement shall be equal to the combustion fuel flow requirement for high-performance conditions (fCombFuelFlowHigh) multiplied by the air-fuel ratio (aFuelRatio). If (bHighPerformance) is false, the fuel flow rate requirement shall be equal to the combustion fuel flow requirement for standard conditions (fCombFuelFlowStandard) multiplied by the air-fuel ratio (aFuelRatio).', '## New Requirement ##\n\nWhen the value of `stVehGndSpdSigPath` matches `bErrGndSpd_C`, the system must assign the value of `stSigErrGndSpd_C` to `stVehGndSpd`. \n\nIf `stVehGndSpdSigPath` does not match `bErrGndSpd_C`, the system must evaluate the following criteria:\n- If `stVehGndSpdSigPath` is greater than or equal to `bThrGndSpd_C`, then `stVehGndSpd` must be updated to `stNotSigGndSpd_C`.\n- If `stVehGndSpdSigPath` is less than `bThrGndSpd_C`, then `stVehGndSpd` must be updated to `bVehSpdDirSign`.', 'The system shall establish that if (stTraEngd matches stTraFwdEngd_C and stTraEngdTar matches stTraEngdTarFwd_C) or (stTraEngd matches stTraRvsEngd_C and stTraEngdTar matches stTraEngdTarRvs_C), then the variable bGearEngd shall equal true; otherwise, bGearEngd shall equal false.', 'The system shall meet the following condition: if the percentage of battery charge (percBattCharge) is below the reserved capacity threshold (percBattReservedCapThreshold_C), and the power distribution flag (bPowerDistributionActive) is active while the system is online (bSystemOnline), then the power efficiency alert flag (bPowerEfficiencyAlert) shall be true. Otherwise, the power efficiency alert flag (bPowerEfficiencyAlert) shall be false.', 'The system shall assign the value of stTqRgnBrkActInvld to stRgnBrkRcv_C when the condition (bRgnBrkRcvReq) is true. If (bRgnBrkRcvReq) is false, the system shall evaluate the value of stTqRgnBrkActInvld based on the following criteria: if (bRgnBrkFltReq) is true, then stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; otherwise, stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.', 'The system shall set the variable bGearEngd to true if the following condition is satisfied: (stTraEngd equals stTraFwdEngd_C and stTraEngdTar equals stTraEngdTarFwd_C) or (stTraEngd equals stTraRvsEngd_C and stTraEngdTar equals stTraEngdTarRvs_C). If the condition is not satisfied, the system shall set bGearEngd to false.', 'The system shall ensure that when (bTempCprSignChg_C) is true, if (bTempCprActEnaMan_C) is also true, then the value of tempCprAct shall be calculated as the difference between (tempCprFrnAct) and (tempCprReAct) with a factor of 2. If (bTempCprActEnaMan_C) is false, then tempCprAct shall be set to the maximum of (tempCprFrnAct) and (tempCprReAct).\n\nIn cases where (bTempCprSignChg_C) is false, the system shall ensure that if (bTempCprActEnaMan_C) is true, then tempCprAct shall be the difference between (tempCprFrnAct) and (tempCprReAct) without any factor. If (bTempCprActEnaMan_C) is false, then tempCprAct shall again be set to the maximum of (tempCprFrnAct) and (tempCprReAct).', 'The system shall determine the status of the variable bGearEngd based on the following conditions: if the variable stTraEngd is equal to stTraFwdEngd_C and the variable stTraEngdTar is equal to stTraEngdTarFwd_C, then bGearEngd shall be true. Alternatively, if stTraEngd is equal to stTraRvsEngd_C and stTraEngdTar is equal to stTraEngdTarRvs_C, then bGearEngd shall also be true. In all other cases, bGearEngd shall be false.', 'The system shall assign the variable stTqRgnBrkActInvld to stRgnBrkNotIni_C when the condition (bRlvCompRx) is false. If the condition (bRlvCompRx) is true, then the value of stTqRgnBrkActInvld shall be determined such that if (bRgnBrkDiReq) is true, stTqRgnBrkActInvld shall be set to stRgnBrkFlt_C; if (bRgnBrkDiReq) is false, then stTqRgnBrkActInvld shall be set to stRgnBrkNorm_C.', 'The system shall assign the value of nMotAct to tqPreCtrlCh when either bldCtlActv is true or bOilPmpOvrldActv_C is true, and stPtModAct equals stEngPreCtrlOilPmp_C. In all other scenarios, the value of tqPreCtrlCh shall be set to tqEngPreCtlOilPmp_c.', 'When the value of ((stVehGndSpdSigPath)) is equal to (bErrGndSpd_C), the value of stVehGndSpd must be updated to the value of stSigErrGndSpd_C. \n\nIf ((stVehGndSpdSigPath)) is not equal to (bErrGndSpd_C), the following actions must occur: \n- If ((stVehGndSpdSigPath)) is greater than or equal to (bThrGndSpd_C), then stVehGndSpd must be set to stNotSigGndSpd_C. \n- If ((stVehGndSpdSigPath)) is less than (bThrGndSpd_C), then stVehGndSpd must be assigned the value of bVehSpdDirSign.\n\nAdditionally, when ((stVehAcceleration)) exceeds (bMaxAcceleration_C), the system must set ((stVehGndSpd)) to (0). If ((stVehAcceleration)) is less than or equal to (bMaxAcceleration_C), no changes to ((stVehGndSpd)) are necessary.', 'The system shall establish that when the following conditions are satisfied: the vehicle speed exceeds 30 km/h (vVehSpd > 30), the engine temperature is within normal limits (tEngTemp < 100), the brake pedal is not pressed (bBrkPedlPrsd is false), and the road surface is dry (bRdSurfDry is true), then the active cruise control (bActvCrzCntrl) must be true. In all other instances, the active cruise control (bActvCrzCntrl) shall be false.']
+Creating answers for 16 prompts.
+10
+Done creating answers for 16 prompts in 239.5206 seconds.

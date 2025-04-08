@@ -66,7 +66,7 @@ Second prompt: {response}
 How similar are the two prompts? No need to explain the reason.
 """
 
-INSTRUCT_PROMPT = """
+INSTRUCT_SYSTEM_PROMPT = """
 ### Instruction ### 
 Your task is to generate requirements describing a function.
 - The requirements are written in a standard form and describe the value of an output based on inputs and constants. 
@@ -78,21 +78,21 @@ Your task is to generate requirements describing a function.
 - Conditions enclosed within () brackets without additional information are always Boolean conditions, for example: '(varA)' implies the condition that value varA is true. Similarly '(!varA)' implies varA is False.
 - Ensure if-else conditions are accurately defined. 
 - Generate completely new  and diverse requirements related to mechanical engineering.
+"""
 
+INSTRUCT_PROMPT = """
 ### EXAMPLES ###
 {in_context_examples}
 
 ####################
-Generate {num_generations} new requirements.
+Generate {num_generations} completely new requirements.
 """
 
 OUTPUT_GENERATION_PROMPT = '''
 Write a MATLAB code that generates the Simulink Model for the corresponding software requirement.
 
 ## Example Requirement ##
-the system shall always ensure if ((((stDoorOpen)==(stDoorClosed_C))&((stWindowOpen)==(stWindowClosed_C)))|(((stDoorOpen)==(stDoorLocked_C))&((stWindowOpen)==(stWindowLocked_C)))) then (bLockEngaged) else (!bLockEngaged)
 ## Example Output Code##
-% Create a new Simulink Model\nmodelName = 'LockSystemModel';\nopen_system(new_system(modelName));\n\n% Add blocks to the model\nadd_block('built-in/Constant', [modelName '/stDoorOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stWindowOpen'], 'Value', '0');\nadd_block('built-in/Constant', [modelName '/stDoorClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stWindowClosed_C'], 'Value', '1');\nadd_block('built-in/Constant', [modelName '/stDoorLocked_C'], 'Value', '2');\nadd_block('built-in/Constant', [modelName '/stWindowLocked_C'], 'Value', '2');\n\n% Add a logical block to evaluate the conditions\nadd_block('built-in/LogicalOperator', [modelName '/LogicalOperator'], 'Operator', 'Or');\n\n% Add blocks to represent the conditions\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowClosed'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckDoorLocked'], 'Operator', '==');\nadd_block('built-in/RelationalOperator', [modelName '/CheckWindowLocked'], 'Operator', '==');\n\n% Connect blocks for the first part of the condition\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorClosed/1'); % stDoorOpen == stDoorClosed_C\nadd_line(modelName, 'stDoorClosed_C/1', 'CheckDoorClosed/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowClosed/1'); % stWindowOpen == stWindowClosed_C\nadd_line(modelName, 'stWindowClosed_C/1', 'CheckWindowClosed/2');\n\n% Create second logical operation for locked conditions\nadd_line(modelName, 'stDoorOpen/1', 'CheckDoorLocked/1'); % stDoorOpen == stDoorLocked_C\nadd_line(modelName, 'stDoorLocked_C/1', 'CheckDoorLocked/2');\nadd_line(modelName, 'stWindowOpen/1', 'CheckWindowLocked/1'); % stWindowOpen == stWindowLocked_C\nadd_line(modelName, 'stWindowLocked_C/1', 'CheckWindowLocked/2');\n\n% Connect from conditions to the logical operator\nadd_line(modelName, 'CheckDoorClosed/1', 'LogicalOperator/1'); % First condition\nadd_line(modelName, 'CheckWindowClosed/1', 'LogicalOperator/1'); % Second condition\nadd_line(modelName, 'CheckDoorLocked/1', 'LogicalOperator/2'); % Third condition\nadd_line(modelName, 'CheckWindowLocked/1', 'LogicalOperator/2'); % Fourth condition\n\n% Add a NOT block to produce !bLockEngaged\nadd_block('built-in/LogicalOperator', [modelName '/NotBlock'], 'Operator', 'Not');\nadd_line(modelName, 'LogicalOperator/1', 'NotBlock/1');\n\n% Add a final logical operator to handle engagement signal\nadd_block('built-in/LogicalOperator', [modelName '/FinalLockEngagement'], 'Operator', 'Or');\nadd_line(modelName, 'LogicalOperator/1', 'FinalLockEngagement/1'); % bLockEngaged condition\nadd_line(modelName, 'NotBlock/1', 'FinalLockEngagement/2'); % !bLockEngaged condition\n\n% Add output block for bLockEngaged\nadd_block('built-in/Out1', [modelName '/bLockEngaged']);\nadd_line(modelName, 'FinalLockEngagement/1', 'bLockEngaged/1');\n\n% Save the model\nsave_system(modelName);\nclose_system(modelName);"
 
 ## Example Requirement ##
 when (!bRlvCompRx) the system shall always satisfy stTqRgnBrkActInvld = stRgnBrkNotIni_C\nelse the system shall always satisfy if (bRgnBrkDiReq) then stTqRgnBrkActInvld = stRgnBrkFlt_C and if not then stTqRgnBrkActInvld = stRgnBrkNorm_C

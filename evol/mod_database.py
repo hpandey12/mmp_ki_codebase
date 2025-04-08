@@ -8,6 +8,7 @@ import pandas
 import random
 import io
 import asyncio
+import re
 from rouge_score import rouge_scorer
 from datetime import datetime
 from mod_dataclasses import ExperimentDecodingArguments, OpenAIDecodingArguments
@@ -73,7 +74,7 @@ class DataBase:
         
         if new_experiment == "Y" and create_new_output_directory == None:
             self.convert_excel_to_jsonl()
-            self.print_experiment_details()
+            #self.print_experiment_details()
             print('###### initialising experiment ######')
             print(self.experiment_details_text)
             self.output_write_directory = self.output_directory
@@ -211,15 +212,30 @@ class DataBase:
             
             for id, metadata in enumerate(generated_metadata_to_append):
                 metadata['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
-        
+
+            responses = []
+            split_metadata = [generated_metadata_to_append[x:x+5] for x in range(0, len(generated_metadata_to_append), 5)]
+            for metadata in split_metadata:
+                tasks = [generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(instruction= data['generated_instruction'])) for data in metadata]
+                responses += await asyncio.gather(*tasks)
             
-            tasks = [generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(instruction= metadata['generated_instruction'])) for metadata in generated_metadata_to_append]
-            responses = await asyncio.gather(*tasks)
             for response, metadata in zip(responses, generated_metadata_to_append):
                 metadata['generated_output'] = response
             self.generated_instruction_metadata += generated_metadata_to_append
-            jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen_with_metadata.json"))
-
+            jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen1_with_metadata.json"))
+    
+    async def fix_index(self):
+        print("repairing indexes and post-processing outputs")
+        async def generate_single(prompt: str) -> str:
+                return await self.components['generator'].agenerate(prompt)
+        for i, metadata in enumerate(self.generated_instruction_metadata):
+            metadata['idx'] = i
+            if re.search(r"## Error ## Error code: 429", metadata['generated_output']):  # Check if rate limiter error is in the response
+                regenerated_response = await generate_single(
+                        prompt=OUTPUT_GENERATION_PROMPT.format(instruction= self.generated_instruction_metadata[i]['generated_instruction'])
+                    )
+                self.generated_instruction_metadata[i]['generated_output'] = regenerated_response
+        jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen_with_metadata.json"))
 
 def _make_w_io_base(f, mode: str):
     if not isinstance(f, io.IOBase):

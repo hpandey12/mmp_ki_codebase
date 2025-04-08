@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import Optional, Sequence
+from typing import List, Optional, Sequence
 import openai
 from openai import OpenAI, AsyncOpenAI
 from mod_dataclasses import OpenAIDecodingArguments
@@ -49,4 +49,6 @@ class OpenAIGenerator(BaseGenerator):
                 **shared_kwargs)
             return response.choices[0].message.content
         except Exception as e:
-            return f"## Error ## {e}"
+            return f"## Error in generator agenerate ## {e}"
+        
+    

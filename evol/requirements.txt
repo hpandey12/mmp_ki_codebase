@@ -13,3 +13,4 @@ aspose-cells
 pandas
 openpyxl
 tiktoken
+backoff 

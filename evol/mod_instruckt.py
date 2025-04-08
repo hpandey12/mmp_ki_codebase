@@ -5,7 +5,7 @@ from typing import List, Any, Dict, Tuple
 from mod_generator import OpenAIGenerator
 from mod_evaluator import FailureDetectorEvaluator
 from mod_database import DataBase
-from mod_prompts import INSTRUCT_PROMPT
+from mod_prompts import INSTRUCT_SYSTEM_PROMPT, INSTRUCT_PROMPT
 
 
 class Instruckt:
@@ -23,6 +23,7 @@ class Instruckt:
 
             random.shuffle(prompt_instructions)
 
+            #system_prompt = INSTRUCT_SYSTEM_PROMPT
             prompt = INSTRUCT_PROMPT
             examples = ''
             for idx, instruction in enumerate(prompt_instructions):
@@ -33,9 +34,9 @@ class Instruckt:
             batch_inputs.append(prompt)
         return batch_inputs
 
-    async def generate_batch_response_async(self, batch_inputs: List[str]):
+    async def generate_response_async(self, batch_inputs: List[str]):
         async def generate_single(prompt: str) -> str:
-            return await self.components['generator'].agenerate(prompt)
+            return await self.components['generator'].agenerate(prompt= prompt, system_prompt= INSTRUCT_SYSTEM_PROMPT)
         
         # Run all generate_single tasks concurrently
         tasks = [generate_single(prompt) for prompt in batch_inputs]
@@ -49,7 +50,6 @@ class Instruckt:
             results.extend(result)
         return results
     
-
     async def post_process_batch_response_async(self, responses: List[str], instruction_database: DataBase) -> Tuple[List[Any], List[Any]]:
         processed_instruction_data = []
         
