@@ -14,3 +14,6 @@ pandas
 openpyxl
 tiktoken
 backoff 
+huggingface_hub
+bitsandbytes
+hf_xet
