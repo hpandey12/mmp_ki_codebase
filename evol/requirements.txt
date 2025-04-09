@@ -17,3 +17,5 @@ backoff
 huggingface_hub
 bitsandbytes
 hf_xet
+cuda
+Jinja2

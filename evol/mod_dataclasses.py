@@ -37,5 +37,3 @@ class OpenSourceDecodingArguments(object):
     n: int = 1 # the number of chat completion choices to generate for each input message
     do_sample: bool = True
     
-outputs = pipeline(prompt, max_new_tokens=256, do_sample=True, temperature=0.7, top_k=50, top_p=0.95)
-print(outputs[0]["generated_text"])

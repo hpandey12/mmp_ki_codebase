@@ -1,0 +1,6 @@
+--2025-04-09 14:54:12--  https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+Resolving repo.anaconda.com (repo.anaconda.com)... 104.16.191.158, 104.16.32.241, 2606:4700::6810:20f1, ...
+Connecting to repo.anaconda.com (repo.anaconda.com)|104.16.191.158|:443... failed: Connection timed out.
+Connecting to repo.anaconda.com (repo.anaconda.com)|104.16.32.241|:443... failed: Connection timed out.
+Connecting to repo.anaconda.com (repo.anaconda.com)|2606:4700::6810:20f1|:443... failed: Network is unreachable.
+Connecting to repo.anaconda.com (repo.anaconda.com)|2606:4700::6810:bf9e|:443... failed: Network is unreachable.
