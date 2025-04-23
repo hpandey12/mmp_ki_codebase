@@ -13,8 +13,8 @@ class Evol:
     def initialise_batch(self, database: DataBase) -> List[Any]:
         batch_inputs = []
         for _ in range(database.decoded_experiment_args['request_batch_size']):
-            instructions = random.sample(database.machine_instruction_data, min(int(database.decoded_experiment_args['num_machine_generated_prompts']), len(database.machine_instruction_data)))
-            instructions += random.sample(database.seed_instruction_data, int(database.decoded_experiment_args['num_prompt_instructions']) - len(instructions))
+            instructions = random.sample(database.machine_instruction_data, min(int(database.decoded_experiment_args['num_machine_prompt_examples']), len(database.machine_instruction_data)))
+            instructions += random.sample(database.seed_instruction_data, min(int(database.decoded_experiment_args['num_human_prompt_examples']), len(database.machine_instruction_data)))
 
             random.shuffle(instructions)
             batch_inputs.append(instructions)

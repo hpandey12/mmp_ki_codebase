@@ -87,6 +87,8 @@ INSTRUCT_PROMPT0 = """
 ####################
 Generate {num_generations} completely new requirements.
 """
+INSTRUCT_PROMPT20 = """Generate {num_generations} completely new requirements."""
+
 INSTRUCT_SYSTEM_PROMPT = """You are an expert requirements engineer specialized in mechanical engineering. Your job is to produce new, clear, and logically consistent functional requirements.
 You ensure each requirement follows the specified format, uses distinct variable names, and remains easy to interpret by adhering to the guidelines for constructing requirements that follow.
 #####

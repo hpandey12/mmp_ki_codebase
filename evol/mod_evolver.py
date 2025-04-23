@@ -30,12 +30,12 @@ class Evolver(BaseEvolver):
             _, evol_prompt = self.evolution_instruction_generation(instruction)
         else:
             evol_prompt = evolving_method
-        return await self.generator.agenerate(prompt= evol_prompt, system_prompt= EVOLVE_SYSTEM_PROMPT)
+        return await self.generator.agenerate(prompt_or_messages= evol_prompt, system_prompt= EVOLVE_SYSTEM_PROMPT)
 
     
     async def evolve_fusion(self, instruction_list: List[str]):
         prompt = FUSION_FUSION_AA.format(instruction1 = instruction_list[0], instruction2 = instruction_list[1])
-        return await self.generator.agenerate(prompt= prompt, system_prompt= EVOLVE_SYSTEM_PROMPT)
+        return await self.generator.agenerate(prompt_or_messages= prompt, system_prompt= EVOLVE_SYSTEM_PROMPT)
     
     def evolve(self, instruction: str, evolving_method: str = None, n: int = 1) -> List[str]:
         return asyncio.run(self.evolve_async(instruction, evolving_method, n))

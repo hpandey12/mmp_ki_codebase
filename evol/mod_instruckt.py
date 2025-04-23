@@ -59,8 +59,9 @@ class Instruckt:
         return batch_inputs
         
     async def generate_response_async(self, batch_inputs: List[str]):
-        async def generate_single(prompt: str) -> str:
-            return await self.components['generator'].agenerate(prompt= prompt, system_prompt= system_prompt)
+        async def generate_single(messages: List[Dict[str, str]], system_prompt: str) -> str:
+            return await self.components['generator'].agenerate(prompt_or_messages= messages, system_prompt= system_prompt)
+            #return await self.components['generator'].agenerate(prompt= prompt, system_prompt= system_prompt)
         
         # Run all generate_single tasks concurrently
         system_prompt = batch_inputs.pop(-1)

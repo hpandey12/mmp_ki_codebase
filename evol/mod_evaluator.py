@@ -72,7 +72,7 @@ class FailureDetectorEvaluator(BaseEvaluator):
         analyser_instruction_prompt = ANALYZER_INSTRUCTION_PROMPT
         try:
             result = await self.generator.agenerate(
-                prompt=analyser_instruction_prompt.format(instruction=instruction, response=response),
+                prompt_or_messages=analyser_instruction_prompt.format(instruction=instruction, response=response),
                 system_prompt=ANALYZER_SYSTEM_PROMPT,
                 #temperature=0.0
             )

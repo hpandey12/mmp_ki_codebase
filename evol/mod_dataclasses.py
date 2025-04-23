@@ -6,8 +6,8 @@ class ExperimentDecodingArguments(object):
     experiment_name: str = None
     xlsx_path: str = None
     num_instructions_to_generate: int = None
-    num_prompt_instructions: int = 4
-    num_machine_generated_prompts: int = 2
+    num_human_prompt_examples: int = 4
+    num_machine_prompt_examples: int = 2
     request_batch_size: int = 3
     request_batch_response: int = 5
     num_cpus: int = 8

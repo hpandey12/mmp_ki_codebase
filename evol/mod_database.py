@@ -145,8 +145,7 @@ class DataBase:
         Experiment [date]_[time]: {dateTime}
         Number of generated instructions: {numInstructions}
         Model used: {modelName}
-        Number of in-context examples used: {numPromptInstructions}
-        Number of human in-context examples used: {numPromptInstructions} - {numMachinePrompts}
+       
         Batch size: {batchSize}
         Temperature: {temperature}
         Top_P: {topP}
@@ -154,11 +153,13 @@ class DataBase:
         Instruction prompt used:
         {prompt}
         """
+         #Number of in-context examples used: {numPromptInstructions}
+        # Number of human in-context examples used: {numPromptInstructions} - {numMachinePrompts}
         self.experiment_details_text = experiment_details.format(dateTime = self.decoded_experiment_args['experiment_name'],
                                                        numInstructions = self.decoded_experiment_args['num_instructions_to_generate'],
                                                        modelName = self.decoded_experiment_args['model'],
-                                                       numPromptInstructions = self.decoded_experiment_args['num_prompt_instructions'],
-                                                       numMachinePrompts = self.decoded_experiment_args['num_machine_generated_prompts'],
+                                                       #numPromptInstructions = self.decoded_experiment_args['num_prompt_instructions'],
+                                                       #numMachinePrompts = self.decoded_experiment_args['num_machine_generated_prompts'],
                                                        batchSize = self.decoded_experiment_args['request_batch_size'], 
                                                        temperature = self.decoded_experiment_args['temperature'],
                                                        topP = self.decoded_experiment_args['top_p'],
