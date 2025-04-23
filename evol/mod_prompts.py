@@ -66,7 +66,7 @@ Second prompt: {response}
 How similar are the two prompts? No need to explain the reason.
 """
 
-INSTRUCT_SYSTEM_PROMPT = """
+INSTRUCT_SYSTEM_PROMPT0 = """
 ### Instruction ### 
 Your task is to generate requirements describing a function.
 - The requirements are written in a standard form and describe the value of an output based on inputs and constants. 
@@ -80,15 +80,68 @@ Your task is to generate requirements describing a function.
 - Generate completely new  and diverse requirements related to mechanical engineering.
 """
 
-INSTRUCT_PROMPT = """
+INSTRUCT_PROMPT0 = """
 ### EXAMPLES ###
 {in_context_examples}
 
 ####################
 Generate {num_generations} completely new requirements.
 """
+INSTRUCT_SYSTEM_PROMPT = """You are an expert requirements engineer specialized in mechanical engineering. Your job is to produce new, clear, and logically consistent functional requirements.
+You ensure each requirement follows the specified format, uses distinct variable names, and remains easy to interpret by adhering to the guidelines for constructing requirements that follow.
+#####
+Guidelines:
+1. Format
+    - Write requirements in a concise, standard form.
+    - Each requirement must specify exactly one output.
+    - Use clear if-else structures where applicable.
+
+2. Naming
+    - Ensure each variable name is unique and does not overlap with others.
+    - Keep names of all inputs, constants, and outputs consistent across each requirement.
+
+3. Boolean Conditions
+    - Treat bare parentheses as Boolean checks:
+    - (<varName>) means <varName> is true.
+    - (!<varName>) means <varName> is false.
+
+4. Clarity
+    - Make sure the requirements are easy to interpret.
+    - Follow the same general style and structure as the previous examples you have seen.
+
+"""
+
+INSTRUCT_PROMPT = """Focusing on mechanical engineering scenarios (e.g., sensors, motors, structural components) and using the following example requirements as references for style and format:
+{in_context_examples}
+Generate {num_generations} entirely new and diverse requirements that neither copy nor extend the existing examples.
+"""
+INSTRUCT_PROMPT2 = """Generate {num_generations} entirely new and diverse requirements that focus on mechanical engineering scenarios (e.g., sensors, motors, structural components).
+"""
 
 OUTPUT_GENERATION_PROMPT = '''
+Write a MATLAB code that generates the Simulink Model for the corresponding software requirement.
+
+## Example Requirement ##
+## Example Output Code##
+
+## Example Requirement ##
+when (!bRlvCompRx) the system shall always satisfy stTqRgnBrkActInvld = stRgnBrkNotIni_C\nelse the system shall always satisfy if (bRgnBrkDiReq) then stTqRgnBrkActInvld = stRgnBrkFlt_C and if not then stTqRgnBrkActInvld = stRgnBrkNorm_C
+## Example Output Code##
+%Create a new Simulink Model\nmodel_name = 'RgnTqAct';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bRlvCompRx']);\nadd_block('simulink/Sources/In1', [model_name '/bRgnBrkDiReq']);\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkNotIni_C'], 'Value', '-1');\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkFlt_C'], 'Value', '99');\nadd_block('simulink/Sources/Constant', [model_name '/stRgnBrkNorm_C'], 'Value', '5');\nadd_block('simulink/Sinks/Out1', [model_name '/stTqRgnBrkActInvld']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/NOT1'], 'Operator', 'NOT');\n\n%Add Lines\nadd_line(model_name, 'bRgnBrkDiReq/1', 'Switch1/2');\nadd_line(model_name, 'stRgnBrkFlt_C/1', 'Switch1/1');\nadd_line(model_name, 'stRgnBrkNorm_C/1', 'Switch1/3');\nadd_line(model_name, 'bRlvCompRx/1', 'NOT1/1');\nadd_line(model_name, 'NOT1/1', 'Switch2/2');\nadd_line(model_name, 'stRgnBrkNotIni_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'stTqRgnBrkActInvld/1');\n\n%Arrange System\nSimulink.BlockDiagram.arrangeSystem(model_name);
+
+## Example Requirement ##
+When the condition (bDeactvtBrkPedlInvldDet) is true, the system must ensure that the value of bBrkPedlInvld is always equal to uDeactvtBrkPedlInvld_C. Conversely, when (bDeactvtBrkPedlInvldDet) is false, the system must satisfy the following: if (bBrkPrsPercCalcn) is true, then bBrkPedlInvld must be set to bBrkCylInvld; otherwise, bBrkPedlInvld must be set to bBrkPedlSenInvld.
+## Example Output Code##
+%Create a new Simulink Model\nmodel_name = 'BrkPedlInvldEvln';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bBrkCylInvld']);\nadd_block('simulink/Sources/In1', [model_name, '/bBrkPedlSenInvld']);\nadd_block('simulink/Sources/In1', [model_name, '/bBrkPrsPercCalcn']);\nadd_block('simulink/Sources/In1', [model_name, '/bDeactvtBrkPedlInvldDet']);\nadd_block('simulink/Sources/Constant', [model_name '/uDeactvtBrkPedlInvld_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bBrkPedlInvld']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\n\n%Add lines\nadd_line(model_name, 'bBrkPrsPercCalcn/1', 'Switch1/2');\nadd_line(model_name, 'bBrkCylInvld/1', 'Switch1/1');\nadd_line(model_name, 'bBrkPedlSenInvld/1', 'Switch1/3');\nadd_line(model_name, 'bDeactvtBrkPedlInvldDet/1', 'Switch2/2');\nadd_line(model_name, 'uDeactvtBrkPedlInvld_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'bBrkPedlInvld/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);
+
+#REQUIREMENT#
+{instruction}
+
+Only generate the output in the given ## Example Output Code ## and nothing else.
+#OUTPUT CODE#
+'''
+
+OUTPUT_GENERATION_PROMPT_W_HISTORY = '''
 Write a MATLAB code that generates the Simulink Model for the corresponding software requirement.
 
 ## Example Requirement ##
