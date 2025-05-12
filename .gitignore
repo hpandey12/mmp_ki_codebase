@@ -163,5 +163,7 @@ cython_debug/
 *.json
 *.csv
 *.m
-*.xlsx
+*
+evol/*.xlsx
 *.jsonl
+

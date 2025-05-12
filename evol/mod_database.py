@@ -13,7 +13,7 @@ from rouge_score import rouge_scorer
 from datetime import datetime
 from mod_dataclasses import ExperimentDecodingArguments, OpenAIDecodingArguments
 from mod_generator import OpenAIGenerator
-from mod_prompts import INSTRUCT_PROMPT, OUTPUT_GENERATION_PROMPT
+from mod_prompts import INSTRUCT_PROMPT, OUTPUT_SYSTEM_PROMPT, OUTPUT_GENERATION_PROMPT
 
 
 class DataBase:
@@ -28,12 +28,13 @@ class DataBase:
         self.output_write_directory = None  ### If answers should be written somewhere else
         self.seed_tasks_path = None
         self.seed_instruction_data = []
+        self.seed_output_data = []
         self.evolution_instruction_data = []
         self.machine_instruction_data = []
         self.all_instructions = []
         self.all_instruction_tokens = []
         self.generated_instruction_metadata = []
-        self.buffer_instruction_data = []
+        self.buffer_context_data = []
     
     def convert_excel_to_jsonl(self):
         def convert_to_single_line(text):
@@ -105,7 +106,8 @@ class DataBase:
             with open(self.seed_tasks_path, "r") as f:
                 seed_tasks = [json.loads(line) for line in f]
                 self.seed_instruction_data = [task["instruction"] for task in seed_tasks] 
-                print(f"loaded {len(self.seed_instruction_data)} human-written seed instructions")
+                self.seed_output_data = [task["output"] for task in seed_tasks]
+                print(f"loaded {len(self.seed_instruction_data)} human-written seed instructions and outputs")
         except FileNotFoundError:
             print(f"Error: The file at {self.seed_tasks_path} was not found.")
             return
@@ -209,7 +211,7 @@ class DataBase:
             jdump(self.machine_instruction_data, os.path.join(self.output_write_directory, "regen.json"))
 
             async def generate_single(prompt: str) -> str:
-                return await self.components['generator'].agenerate(prompt)
+                return await self.components['generator'].agenerate(prompts_or_messages = prompt, system_prompt = OUTPUT_SYSTEM_PROMPT)
             
             for id, metadata in enumerate(generated_metadata_to_append):
                 metadata['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
@@ -217,7 +219,13 @@ class DataBase:
             responses = []
             split_metadata = [generated_metadata_to_append[x:x+5] for x in range(0, len(generated_metadata_to_append), 5)]
             for metadata in split_metadata:
-                tasks = [generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(instruction= data['generated_instruction'])) for data in metadata]
+                for data in metadata: 
+                    context_examples = random.sample(self.buffer_context_data, len(self.decoded_experiment_args['num_output_examples']))
+                    output_examples = ''
+                    for idx, instruct_output_instance in enumerate(context_examples):
+                        output_examples += f"EXAMPLE INSTRUCTION: {instruct_output_instance[0]}\n"
+                        output_examples += f"EXAMPLE OUTPUT:\n{instruct_output_instance[1]}\n"
+                    tasks = generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(code_examples= output_examples, instruction= data['generated_instruction']))
                 responses += await asyncio.gather(*tasks)
             
             for response, metadata in zip(responses, generated_metadata_to_append):

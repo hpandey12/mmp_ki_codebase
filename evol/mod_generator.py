@@ -49,7 +49,7 @@ class OpenAIGenerator(BaseGenerator):
                 ]
             else:
                 messages = [{"role": "system", "content": system_prompt}] + prompt_or_messages
-            
+            #print(messages)
             response = await self.aclient.chat.completions.create(
                 messages= messages,
             **shared_kwargs)

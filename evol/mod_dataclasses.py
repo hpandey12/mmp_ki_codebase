@@ -8,6 +8,7 @@ class ExperimentDecodingArguments(object):
     num_instructions_to_generate: int = None
     num_human_prompt_examples: int = 4
     num_machine_prompt_examples: int = 2
+    num_output_code_examples: int = 3
     request_batch_size: int = 3
     request_batch_response: int = 5
     num_cpus: int = 8
