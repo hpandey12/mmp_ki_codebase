@@ -1,0 +1,212 @@
+[
+    {
+        "generated_instruction": "if ((bEngTempHigh)&(bCoolantLow)) the system shall always satisfy (bEngShutDown = bEngShutDown_C)\\nelse the system shall always satisfy (bEngShutDown = bEngRun_C)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4430524931982125,
+        "idx": -31,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'EngShutDownSystem';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bEngTempHigh']);\nadd_block('simulink/Sources/In1', [model_name, '/bCoolantLow']);\nadd_block('simulink/Sources/Constant', [model_name '/bEngShutDown_C'], 'Value', '1');\nadd_block('simulink/Sources/Constant', [model_name '/bEngRun_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bEngShutDown']);\n\n%Add Operators\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\n\n%Add lines\nadd_line(model_name, 'bEngTempHigh/1', 'AND/1');\nadd_line(model_name, 'bCoolantLow/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'Switch/1');\nadd_line(model_name, 'bEngShutDown_C/1', 'Switch/2');\nadd_line(model_name, 'bEngRun_C/1', 'Switch/3');\nadd_line(model_name, 'Switch/1', 'bEngShutDown/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bSpeedSensorFail)|(bRPMMismatch)) then (bSpeedControl = bManualOverride_C)\\nelse (bSpeedControl = bAutomaticControl_C)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4191375642898299,
+        "idx": -30,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'SpeedControlSystem';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bSpeedSensorFail']);\nadd_block('simulink/Sources/In1', [model_name, '/bRPMMismatch']);\nadd_block('simulink/Sources/Constant', [model_name '/bManualOverride_C'], 'Value', '1');\nadd_block('simulink/Sources/Constant', [model_name '/bAutomaticControl_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bSpeedControl']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/OR'], 'Operator', 'OR');\n\n%Add lines\nadd_line(model_name, 'bSpeedSensorFail/1', 'OR/1');\nadd_line(model_name, 'bRPMMismatch/1', 'OR/2');\nadd_line(model_name, 'OR/1', 'Switch/1');\nadd_line(model_name, 'bManualOverride_C/1', 'Switch/2');\nadd_line(model_name, 'bAutomaticControl_C/1', 'Switch/3');\nadd_line(model_name, 'Switch/1', 'bSpeedControl/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bOverheat)&((tEngCoolant)>(tCoolantThd_C))) then (bEngShutdown)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.47168002946515764,
+        "idx": -29,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'EngShutdownSystem';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bOverheat']);\nadd_block('simulink/Sources/In1', [model_name '/tEngCoolant']);\nadd_block('simulink/Sources/Constant', [model_name '/tCoolantThd_C'], 'Value', '100');\nadd_block('simulink/Sinks/Out1', [model_name '/bEngShutdown']);\n\n% Add Operators\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n% Add Lines\nadd_line(model_name, 'bOverheat/1', 'AND/1');\nadd_line(model_name, 'tEngCoolant/1', 'GreaterThan/1');\nadd_line(model_name, 'tCoolantThd_C/1', 'GreaterThan/2');\nadd_line(model_name, 'GreaterThan/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'bEngShutdown/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if (bOverloadDetected) then (tqOutput = tqMaxLimit_C)\\nelse if (bUnderloadDetected) then (tqOutput = tqMinLimit_C)\\nelse (tqOutput = tqNormal_C)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.3892732321581091,
+        "idx": -28,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'TqOutputControl';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bOverloadDetected']);\nadd_block('simulink/Sources/In1', [model_name, '/bUnderloadDetected']);\nadd_block('simulink/Sources/Constant', [model_name '/tqMaxLimit_C'], 'Value', '100');\nadd_block('simulink/Sources/Constant', [model_name '/tqMinLimit_C'], 'Value', '10');\nadd_block('simulink/Sources/Constant', [model_name '/tqNormal_C'], 'Value', '50');\nadd_block('simulink/Sinks/Out1', [model_name '/tqOutput']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\n\n%Add lines\nadd_line(model_name, 'bOverloadDetected/1', 'Switch1/2');\nadd_line(model_name, 'tqMaxLimit_C/1', 'Switch1/1');\nadd_line(model_name, 'bUnderloadDetected/1', 'Switch2/2');\nadd_line(model_name, 'tqMinLimit_C/1', 'Switch2/1');\nadd_line(model_name, 'tqNormal_C/1', 'Switch2/3');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'tqOutput/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((pHydSys>pMaxSys_C)&(tSys<tMaxSys_C)) then (bSysOvld)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4583120818183692,
+        "idx": -27,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'SysOvldModel';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/pHydSys']);\nadd_block('simulink/Sources/In1', [model_name '/tSys']);\nadd_block('simulink/Sources/Constant', [model_name '/pMaxSys_C'], 'Value', '100');\nadd_block('simulink/Sources/Constant', [model_name '/tMaxSys_C'], 'Value', '80');\nadd_block('simulink/Sinks/Out1', [model_name '/bSysOvld']);\n\n% Add Operators\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/RelOp1'], 'Operator', '>');\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/RelOp2'], 'Operator', '<');\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\n\n% Add Lines\nadd_line(model_name, 'pHydSys/1', 'RelOp1/1');\nadd_line(model_name, 'pMaxSys_C/1', 'RelOp1/2');\nadd_line(model_name, 'tSys/1', 'RelOp2/1');\nadd_line(model_name, 'tMaxSys_C/1', 'RelOp2/2');\nadd_line(model_name, 'RelOp1/1', 'AND/1');\nadd_line(model_name, 'RelOp2/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'bSysOvld/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bHydPumpActv)&((prHydSys)>(prHydThd_C))) then (bHydSysOk) else (bHydSysOk) = false",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.431871610635129,
+        "idx": -26,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'HydSysEvaluation';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bHydPumpActv']);\nadd_block('simulink/Sources/In1', [model_name '/prHydSys']);\nadd_block('simulink/Sources/Constant', [model_name '/prHydThd_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bHydSysOk']);\n\n% Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n% Add Lines\nadd_line(model_name, 'bHydPumpActv/1', 'AND/1');\nadd_line(model_name, 'prHydSys/1', 'GreaterThan/1');\nadd_line(model_name, 'prHydThd_C/1', 'GreaterThan/2');\nadd_line(model_name, 'GreaterThan/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'Switch/1');\nadd_line(model_name, 'AND/1', 'Switch/2');\nadd_line(model_name, 'Switch/1', 'bHydSysOk/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((vMotAct)>(vMotMax_C)) then (bMotSpdFlt)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.48917602997635695,
+        "idx": -25,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'MotSpdFltDetection';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/vMotAct']);\nadd_block('simulink/Sources/Constant', [model_name '/vMotMax_C'], 'Value', '100');\nadd_block('simulink/Sinks/Out1', [model_name '/bMotSpdFlt']);\n\n% Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Math Operations/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n% Add Lines\nadd_line(model_name, 'vMotAct/1', 'GreaterThan/1');\nadd_line(model_name, 'vMotMax_C/1', 'GreaterThan/2');\nadd_line(model_name, 'GreaterThan/1', 'Switch/1');\nadd_line(model_name, 'GreaterThan/1', 'Switch/2');\nadd_line(model_name, 'Switch/1', 'bMotSpdFlt/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((tEngCool)<(tMinCool_C)) then (bCoolWarn)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.48917602997635695,
+        "idx": -24,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'CoolWarnSystem';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/tEngCool']);\nadd_block('simulink/Sources/Constant', [model_name '/tMinCool_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bCoolWarn']);\n\n% Add Operators\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/LessThan'], 'Operator', '<');\n\n% Add Lines\nadd_line(model_name, 'tEngCool/1', 'LessThan/1');\nadd_line(model_name, 'tMinCool_C/1', 'LessThan/2');\nadd_line(model_name, 'LessThan/1', 'bCoolWarn/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((spFanReq)>(spFanMax_C)) then (spFanOut) = (spFanMax_C) else (spFanOut) = (spFanReq)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4300897790484792,
+        "idx": -23,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'FanControlSystem';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/spFanReq']);\nadd_block('simulink/Sources/Constant', [model_name '/spFanMax_C'], 'Value', '100');\nadd_block('simulink/Sinks/Out1', [model_name '/spFanOut']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\n\n%Add lines\nadd_line(model_name, 'spFanReq/1', 'Switch/2');\nadd_line(model_name, 'spFanMax_C/1', 'Switch/1');\nadd_line(model_name, 'spFanReq/1', 'Switch/3');\nadd_line(model_name, 'Switch/1', 'spFanOut/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "if ((bHydraulicLeak)&(bPressureDrop)) the system shall always satisfy (bSystemAlert = bAlertActive_C)\\nelse the system shall always satisfy (bSystemAlert = bAlertInactive_C)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4430524931982125,
+        "idx": -22,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'SystemAlertModel';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bHydraulicLeak']);\nadd_block('simulink/Sources/In1', [model_name, '/bPressureDrop']);\nadd_block('simulink/Sources/Constant', [model_name '/bAlertActive_C'], 'Value', '1');\nadd_block('simulink/Sources/Constant', [model_name '/bAlertInactive_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bSystemAlert']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\n\n%Add lines\nadd_line(model_name, 'bHydraulicLeak/1', 'AND/1');\nadd_line(model_name, 'bPressureDrop/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'Switch/1');\nadd_line(model_name, 'bAlertActive_C/1', 'Switch/2');\nadd_line(model_name, 'bAlertInactive_C/1', 'Switch/3');\nadd_line(model_name, 'Switch/1', 'bSystemAlert/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bLoadSensor)&((fLoad)>(fLoadMax_C))) then (bLoadWarning) else (bLoadWarning) = false",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.431871610635129,
+        "idx": -21,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'LoadWarningSystem';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bLoadSensor']);\nadd_block('simulink/Sources/In1', [model_name '/fLoad']);\nadd_block('simulink/Sources/Constant', [model_name '/fLoadMax_C'], 'Value', '100');\nadd_block('simulink/Sinks/Out1', [model_name '/bLoadWarning']);\n\n% Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n% Add Lines\nadd_line(model_name, 'fLoad/1', 'GreaterThan/1');\nadd_line(model_name, 'fLoadMax_C/1', 'GreaterThan/2');\nadd_line(model_name, 'GreaterThan/1', 'Switch/2');\nadd_line(model_name, 'bLoadSensor/1', 'Switch/1');\nadd_line(model_name, 'Switch/1', 'bLoadWarning/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "if (bLubricationFail) the system shall always satisfy (bShutdownProcedure = bInitiateShutdown_C)\\nelse the system shall always satisfy if (bTempSensorFault) then (bShutdownProcedure = bTempMonitor_C) else (bShutdownProcedure = bNormalOperation_C)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.41917347792982296,
+        "idx": -20,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'ShutdownProcedureModel';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bLubricationFail']);\nadd_block('simulink/Sources/In1', [model_name, '/bTempSensorFault']);\nadd_block('simulink/Sources/Constant', [model_name '/bInitiateShutdown_C'], 'Value', '1');\nadd_block('simulink/Sources/Constant', [model_name '/bTempMonitor_C'], 'Value', '2');\nadd_block('simulink/Sources/Constant', [model_name '/bNormalOperation_C'], 'Value', '3');\nadd_block('simulink/Sinks/Out1', [model_name '/bShutdownProcedure']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\n\n%Add lines\nadd_line(model_name, 'bTempSensorFault/1', 'Switch1/2');\nadd_line(model_name, 'bTempMonitor_C/1', 'Switch1/1');\nadd_line(model_name, 'bNormalOperation_C/1', 'Switch1/3');\nadd_line(model_name, 'bLubricationFail/1', 'Switch2/2');\nadd_line(model_name, 'bInitiateShutdown_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'bShutdownProcedure/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bBrkPedDep)&(vVeh>vBrkThd_C)) then (bBrkSysAct)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.47168002946515764,
+        "idx": -19,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'BrkSysActivation';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bBrkPedDep']);\nadd_block('simulink/Sources/In1', [model_name '/vVeh']);\nadd_block('simulink/Sources/Constant', [model_name '/vBrkThd_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bBrkSysAct']);\n\n% Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n% Add Lines\nadd_line(model_name, 'vVeh/1', 'GreaterThan/1');\nadd_line(model_name, 'vBrkThd_C/1', 'GreaterThan/2');\nadd_line(model_name, 'bBrkPedDep/1', 'Switch/2');\nadd_line(model_name, 'GreaterThan/1', 'Switch/1');\nadd_line(model_name, 'Switch/1', 'bBrkSysAct/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "if (bClutchEng) the system shall always satisfy if (tqEng<tqMinEng_C) then stClutchPos = stClutchEngaged_C and if not then stClutchPos = stClutchDisengaged_C else the system shall always satisfy stClutchPos = stClutchNeutral_C",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.3895162364774958,
+        "idx": -18,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'ClutchPositionEval';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bClutchEng']);\nadd_block('simulink/Sources/In1', [model_name, '/tqEng']);\nadd_block('simulink/Sources/Constant', [model_name '/tqMinEng_C'], 'Value', '0');\nadd_block('simulink/Sources/Constant', [model_name '/stClutchEngaged_C'], 'Value', '1');\nadd_block('simulink/Sources/Constant', [model_name '/stClutchDisengaged_C'], 'Value', '2');\nadd_block('simulink/Sources/Constant', [model_name '/stClutchNeutral_C'], 'Value', '3');\nadd_block('simulink/Sinks/Out1', [model_name '/stClutchPos']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch1']);\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch2']);\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/RelOp'], 'Operator', '<');\n\n%Add lines\nadd_line(model_name, 'tqEng/1', 'RelOp/1');\nadd_line(model_name, 'tqMinEng_C/1', 'RelOp/2');\nadd_line(model_name, 'RelOp/1', 'Switch1/2');\nadd_line(model_name, 'stClutchEngaged_C/1', 'Switch1/1');\nadd_line(model_name, 'stClutchDisengaged_C/1', 'Switch1/3');\nadd_line(model_name, 'bClutchEng/1', 'Switch2/2');\nadd_line(model_name, 'stClutchNeutral_C/1', 'Switch2/1');\nadd_line(model_name, 'Switch1/1', 'Switch2/3');\nadd_line(model_name, 'Switch2/1', 'stClutchPos/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bBrakePedal)&((vVehSpd)<(vBrakeSpdThd_C))) then (bBrakeLightOn)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.47168002946515764,
+        "idx": -17,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'BrakeLightSystem';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bBrakePedal']);\nadd_block('simulink/Sources/In1', [model_name '/vVehSpd']);\nadd_block('simulink/Sources/Constant', [model_name '/vBrakeSpdThd_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bBrakeLightOn']);\n\n% Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/LessThan'], 'Operator', '<');\n\n% Add Lines\nadd_line(model_name, 'bBrakePedal/1', 'AND/1');\nadd_line(model_name, 'vVehSpd/1', 'LessThan/1');\nadd_line(model_name, 'vBrakeSpdThd_C/1', 'LessThan/2');\nadd_line(model_name, 'LessThan/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'Switch/1');\nadd_line(model_name, 'AND/1', 'Switch/2');\nadd_line(model_name, 'Switch/1', 'bBrakeLightOn/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bEngTempHigh)&((tEngTemp)>(tEngTempThd_C))) then (bEngTempWarning) else (bEngTempWarning) = false",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.45396150167139787,
+        "idx": -16,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'EngTempWarningSystem';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bEngTempHigh']);\nadd_block('simulink/Sources/In1', [model_name, '/tEngTemp']);\nadd_block('simulink/Sources/Constant', [model_name '/tEngTempThd_C'], 'Value', '100');\nadd_block('simulink/Sinks/Out1', [model_name '/bEngTempWarning']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n%Add lines\nadd_line(model_name, 'tEngTemp/1', 'GreaterThan/1');\nadd_line(model_name, 'tEngTempThd_C/1', 'GreaterThan/2');\nadd_line(model_name, 'bEngTempHigh/1', 'AND/1');\nadd_line(model_name, 'GreaterThan/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'Switch/1');\nadd_line(model_name, 'AND/1', 'Switch/2');\nadd_line(model_name, 'Switch/1', 'bEngTempWarning/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bFuelLow) & (vVeh > vFuelLimit_C)) then (bFuelConserveMode)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4918855691760091,
+        "idx": -15,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'FuelConserveModeModel';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/bFuelLow']);\nadd_block('simulink/Sources/In1', [model_name '/vVeh']);\nadd_block('simulink/Sources/Constant', [model_name '/vFuelLimit_C'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bFuelConserveMode']);\n\n% Add Operators\nadd_block('simulink/Logic and Bit Operations/Logical Operator', [model_name '/AND'], 'Operator', 'AND');\nadd_block('simulink/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n% Add Lines\nadd_line(model_name, 'bFuelLow/1', 'AND/1');\nadd_line(model_name, 'vVeh/1', 'GreaterThan/1');\nadd_line(model_name, 'vFuelLimit_C/1', 'GreaterThan/2');\nadd_line(model_name, 'GreaterThan/1', 'AND/2');\nadd_line(model_name, 'AND/1', 'bFuelConserveMode/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "if ((bCoolantLevelLow)|(bCoolantLeakDetected)) the system shall always satisfy bCoolantWarning = true\\nelse the system shall always satisfy bCoolantWarning = false",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.39940542398325013,
+        "idx": -14,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 28898, Requested 1745. Please try again in 1.286s. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bFuelLow)&((vVehicleSpeed)<(vMinSpeed_C))) then (bFuelAlert = bTrue) else (bFuelAlert = bFalse)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4376572477033096,
+        "idx": -13,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 28896, Requested 1737. Please try again in 1.266s. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((pEngOil) < (pOilMin_C)) then (bOilPressWarn)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.5089156145843229,
+        "idx": -12,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 28895, Requested 1725. Please try again in 1.24s. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy fDrag = (0.5)*(rhoAir)*(vVeh^2)*(cDrag)*(aFrontal)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.33710549137403095,
+        "idx": -11,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'DragForceModel';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/rhoAir']);\nadd_block('simulink/Sources/In1', [model_name '/vVeh']);\nadd_block('simulink/Sources/In1', [model_name '/cDrag']);\nadd_block('simulink/Sources/In1', [model_name '/aFrontal']);\nadd_block('simulink/Sinks/Out1', [model_name '/fDrag']);\n\n% Add Operators\nadd_block('simulink/Math Operations/Product', [model_name '/Product1']);\nadd_block('simulink/Math Operations/Product', [model_name '/Product2']);\nadd_block('simulink/Math Operations/Gain', [model_name '/Gain'], 'Gain', '0.5');\n\n% Add Lines\nadd_line(model_name, 'vVeh/1', 'Product1/1');\nadd_line(model_name, 'vVeh/1', 'Product1/2');\nadd_line(model_name, 'Product1/1', 'Product2/1');\nadd_line(model_name, 'rhoAir/1', 'Product2/2');\nadd_line(model_name, 'cDrag/1', 'Product2/3');\nadd_line(model_name, 'aFrontal/1', 'Product2/4');\nadd_line(model_name, 'Product2/1', 'Gain/1');\nadd_line(model_name, 'Gain/1', 'fDrag/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bSteeringAngleSensorFail)|(bSteeringControlError)) then (bSteeringControl = bManualMode_C) else (bSteeringControl = bAutomaticMode_C)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.43169133428930856,
+        "idx": -10,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 29897, Requested 1747. Please try again in 3.288s. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bBrakePedalPressed)&((vVehicleSpeed)>(vMaxSafeSpeed_C))) then (bEmergencyBrake = bActivate_C) else (bEmergencyBrake = bDeactivate_C)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.43746354563894607,
+        "idx": -9,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 29897, Requested 1747. Please try again in 3.288s. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((pHydraulicPressure)<(pMinPressure_C)) then (bHydraulicAlert = bTrue) else (bHydraulicAlert = bFalse)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4517757093216711,
+        "idx": -8,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 29894, Requested 1739. Please try again in 3.266s. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((tEngineOil)>(tOilMax_C)) then (bOilWarning = bOn) else (bOilWarning = bOff)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4517757093216711,
+        "idx": -7,
+        "generated_output": "```matlab\n% Create a new Simulink Model\nmodel_name = 'OilWarningSystem';\nopen_system(new_system(model_name));\n\n% Add Blocks\nadd_block('simulink/Sources/In1', [model_name '/tEngineOil']);\nadd_block('simulink/Sources/Constant', [model_name '/tOilMax_C'], 'Value', '100');\nadd_block('simulink/Sources/Constant', [model_name '/bOn'], 'Value', '1');\nadd_block('simulink/Sources/Constant', [model_name '/bOff'], 'Value', '0');\nadd_block('simulink/Sinks/Out1', [model_name '/bOilWarning']);\n\n% Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\nadd_block('simulink/Logic and Bit Operations/Relational Operator', [model_name '/GreaterThan'], 'Operator', '>');\n\n% Add Lines\nadd_line(model_name, 'tEngineOil/1', 'GreaterThan/1');\nadd_line(model_name, 'tOilMax_C/1', 'GreaterThan/2');\nadd_line(model_name, 'GreaterThan/1', 'Switch/1');\nadd_line(model_name, 'bOn/1', 'Switch/2');\nadd_line(model_name, 'bOff/1', 'Switch/3');\nadd_line(model_name, 'Switch/1', 'bOilWarning/1');\n\n% Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bOilPressureLow)&((prOilSys)<(prOilThd_C))) then (bOilWarning) else (bOilWarning) = false",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.45396150167139787,
+        "idx": -6,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 28763, Requested 1736. Please try again in 998ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bBrakePedalPressed)&((vVehicleSpeed)>(vBrakeSpeedThd_C))) then (bBrakeAssistActive) else (bBrakeAssistActive) = false",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.45396150167139787,
+        "idx": -5,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 28766, Requested 1743. Please try again in 1.018s. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((bClutchEngaged) & (tqEng > tqClutchMax_C)) then (bClutchSlipWarn)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4912819346608229,
+        "idx": -4,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 28766, Requested 1730. Please try again in 992ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "the system shall always satisfy if ((nEngRPM) > (nMaxRPM_C)) then (bRPMOverLimit)",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.5089156145843229,
+        "idx": -3,
+        "generated_output": "## Error ## Error code: 429 - {'error': {'message': 'Rate limit reached for gpt-4o in organization org-g4vpl4yWCMIoJm6jzAtZePOH on tokens per min (TPM): Limit 30000, Used 28762, Requested 1725. Please try again in 973ms. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}"
+    },
+    {
+        "generated_instruction": "if (bAutoTransMode) the system shall always satisfy bGearSelect = (bAutoGearSel)\\nelse the system shall always satisfy bGearSelect = bManualGearSel",
+        "generation_type": "self-instruct",
+        "average_similarity_score": 0.4087124719862485,
+        "idx": -2,
+        "generated_output": "```matlab\n%Create a new Simulink Model\nmodel_name = 'GearSelectSystem';\nopen_system(new_system(model_name));\n\n%Add Blocks\nadd_block('simulink/Sources/In1', [model_name, '/bAutoGearSel']);\nadd_block('simulink/Sources/In1', [model_name, '/bManualGearSel']);\nadd_block('simulink/Sources/In1', [model_name, '/bAutoTransMode']);\nadd_block('simulink/Sinks/Out1', [model_name '/bGearSelect']);\n\n%Add Operators\nadd_block('simulink/Signal Routing/Switch', [model_name '/Switch']);\n\n%Add lines\nadd_line(model_name, 'bAutoTransMode/1', 'Switch/2');\nadd_line(model_name, 'bAutoGearSel/1', 'Switch/1');\nadd_line(model_name, 'bManualGearSel/1', 'Switch/3');\nadd_line(model_name, 'Switch/1', 'bGearSelect/1');\n\n%Arrange the blocks\nSimulink.BlockDiagram.arrangeSystem(model_name);\n```"
+    }
+]

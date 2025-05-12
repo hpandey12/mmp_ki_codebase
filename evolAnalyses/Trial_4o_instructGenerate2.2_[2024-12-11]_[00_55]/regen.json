@@ -1,0 +1,17 @@
+[
+    "the system shall always satisfy if ((vMotorSpd)>(vMaxSpd_C)) then (stOverSpdFlg)",
+    "the system shall always satisfy if ((tCoolant)<(tMinCoolant_C)) then (stCoolantLow)",
+    "the system shall always satisfy if ((fLoad_C)*(dArm_C))>(tMaxTorque_C) then (stOverTorqueFlg)",
+    "the system shall always satisfy pHydraulicForce = ((aCylinder)*(pFluid))/((aPiston))",
+    "the system shall always satisfy if (((stValvePos)==(stValveOpen_C))&((bFlowRate)<(qMinFlowRate_C))) then (bFlowRateLowWarn)",
+    "if ((bTempSen)>=(tOverheatThd_C)) the system shall always satisfy bCoolSysAct = (bCoolSysOn_C) \\nelse the system shall always satisfy bCoolSysAct = (bCoolSysOff_C)",
+    "the system shall always satisfy if ((aAccrPedal)<(aMinAccrPedal_C)) then (stAccrPedalLow)",
+    "the system shall always satisfy tEngCoolant = ((tEngInl)-(tEngOutl))/((tEngInl)-(tCoolantInl))",
+    "the system shall always satisfy if (((stPumpOper)==(stPumpStart_C))&((stSysPressure)==(stPressureNominal_C))&((bPumpErr)==(bPumpErr_C))) then (bPumpStartReq)",
+    "the system shall always satisfy if ((bOverheatWarn)&((tEngTemp)>(tEngTempMax_C))) then (stOverheatAlert)",
+    "if (((bLoad)>=(bMaxLoad_C))|((bLoad)<=(bMinLoad_C))) the system shall always satisfy bLoadWarn = (bLoadWarnOn_C) \\nelse the system shall always satisfy bLoadWarn = (bLoadWarnOff_C)",
+    "the system shall always satisfy if ((bVibLevel)>(vVibThd_C))&(bMachOp) then (bVibAlert)",
+    "the system shall always satisfy if ((pHydraulicSys)>(pMaxHydraulic_C)) then (stHydraulicPrsExceed)",
+    "the system shall always satisfy if (((stValvePos)==(stValveOpen_C))&((stValveCmd)==(stValveCmdOpen_C))) then (bValveOpenInd)",
+    "the system shall always satisfy if ((bHydrPres)<(pMinHydrPres_C))|((bHydrPres)>(pMaxHydrPres_C)) then (bHydrPresWarn)"
+]
