@@ -5,7 +5,7 @@ from typing import List, Any, Dict, Tuple
 from mod_generator import OpenAIGenerator
 from mod_evaluator import FailureDetectorEvaluator
 from mod_database import DataBase
-from mod_prompts import INST_SYS_PROMPT, INSTRUCT_SYSTEM_PROMPT0, INSTRUCT_PROMPT, INSTRUCT_PROMPT2, INSTRUCT_SYSTEM_PROMPT, INSTRUCT_PROMPT0, INSTRUCT_PROMPT
+from mod_prompts import INST_SYS_PROMPT, INSTRUCT_SYSTEM_PROMPT0, INSTRUCT_PROMPT, INSTRUCT_PROMPT2, INSTRUCT_SYSTEM_PROMPT, INSTRUCT_PROMPT0
 
 
 class Instruckt:
@@ -32,7 +32,7 @@ class Instruckt:
             human_prompt_random_samples = random.sample(human_examples_zip, min(int(database.decoded_experiment_args['num_human_prompt_examples']), len(database.seed_instruction_data)))
             human_prompt_examples, human_code_examples = zip(*human_prompt_random_samples)
             human_prompt_examples = list(human_prompt_examples)
-            
+            buffer_examples += list(human_code_examples)
                
             system_prompt = INST_SYS_PROMPT
             
@@ -82,31 +82,23 @@ class Instruckt:
             result = [line for line in lines if re.match(r'^\d+', line)]
             result = [re.split(r'^\d+\.', result)[-1].strip() for result in result]
             results.extend(result)
-        return results
-    
-    async def post_process_batch_response_async(self, responses: List[str], instruction_database: DataBase) -> Tuple[List[Any], List[Any]]:
-        processed_instruction_data = []
         
-        evaluation_results = await self.components['evaluator'].initial_evaluate(responses)
-        for response, is_valid in zip(responses, evaluation_results):
-            if not is_valid:
-                processed_instruction_data.append(response)
-
-        processed_metadata, processed_results = await self.components['evaluator'].evaluate(instruction_data= instruction_database, responses= processed_instruction_data, eval_type= 'rouge')
-        
-        metadata = []
-        for instruction, score in zip(processed_results, processed_metadata):
-            temp_history = {
-                'generated_instruction': instruction,
+        temp_history = []
+        for result in results:
+            temp_history.append({
+                'generated_instruction': result,
                 'generation_type': 'self-instruct',
-                'average_similarity_score': score
-            }
-            metadata.append(temp_history)
-        instruction_database.buffer_instruction_data = processed_results
-        return metadata, processed_results
-        
-   
-
+                'seed_instruction': []  # This is where intermediate stages are stored       
+            })
+        batch_results = []
+        batch_history = []
+        for i in range(len(batch_inputs)):
+            batch = results[i*len(results)//len(batch_inputs): (i+1)*len(results)//len(batch_inputs)]
+            for idx in range(i*len(results)//len(batch_inputs), (i+1)*len(results)//len(batch_inputs)):
+                temp_history[idx]['seed_instruction'] = batch_inputs[i]
+            batch_history.append(temp_history[i*len(results)//len(batch_inputs): (i+1)*len(results)//len(batch_inputs)])
+            batch_results.append(batch)
+        return batch_history, batch_results
    
     
   

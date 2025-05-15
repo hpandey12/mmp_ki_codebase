@@ -3,10 +3,10 @@ from typing import List, Union, Any
 
 class BaseEvaluator(ABC):
     @abstractmethod
-    def initial_evaluate(self, responses: List[str]) ->  List[bool]:
+    def initial_evaluate(self, metadata, instruction) ->  List[bool]:
         pass
-    def evaluate(self, instructions: List[str], responses: List[str], eval_type: str = None) -> List[float]:
-        pass
+    #def evaluate(self, instructions: List[str], responses: List[str], eval_type: str = None) -> List[float]:
+    #    pass
 
 import asyncio
 from typing import List, Tuple
@@ -15,8 +15,11 @@ import numpy
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
 from rouge_score import rouge_scorer
+import nltk
+from nltk.translate.bleu_score import sentence_bleu
+from sentence_transformers import SentenceTransformer
+import torch
 from mod_generator import BaseGenerator
-from mod_database import DataBase
 from mod_prompts import ANALYZER_INSTRUCTION_PROMPT, ANALYZER_SYSTEM_PROMPT
 
 
@@ -29,8 +32,55 @@ class FailureDetectorEvaluator(BaseEvaluator):
         self.blacklist_pattern = re.compile(r"image|images|graphgraphs|picture|pictures|file|files|draw|video|audio|music|flowchart|diagram", re.IGNORECASE)
         self.executor = ThreadPoolExecutor(max_workers=max_workers)
         self.num_workers = max_workers
-        self.scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
+        
+        self.rouge_scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
+        self.embedding_model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
+    
+    def rouge_tokenize(self, text):
+        if not isinstance(text, str):
+            print(text)
+        return self.rouge_scorer._tokenizer.tokenize(str(text).lower())
+    
+    def bleu_tokenize(self, text):
+        if isinstance(text, list):
+            text = ' '.join(text)
+        print(text)
+        return nltk.word_tokenize(str(text).lower())
 
+    def structural_analysis(self,text):
+        lower_text = str(text).lower()
+        num_if       = lower_text.count("if")
+        num_else_if  = lower_text.count("else if")
+        num_else     = lower_text.count("else")
+        num_outputs  = lower_text.count("output")
+        return {
+            "num_if": num_if,
+            "num_else_if": num_else_if,
+            "num_else": num_else,
+            "num_outputs": num_outputs
+        }
+    
+    def generate_ngrams(self, tokens, n=2):
+        return list(zip(*[tokens[i:] for i in range(n)]))
+
+    def calc_jaccard_score(self, text_a, text_b, n=2):
+        tokens_a = self.bleu_tokenize(text_a)
+        tokens_b = self.bleu_tokenize(text_b)
+        ngrams_a = set(self.generate_ngrams(tokens_a, n))
+        ngrams_b = set(self.generate_ngrams(tokens_b, n))
+        intersection = ngrams_a.intersection(ngrams_b)
+        union = ngrams_a.union(ngrams_b)
+        return len(intersection) / len(union) if union else 0.0
+
+    def calc_bleu_score(self, reference_text, candidate_text):
+        return sentence_bleu([self.bleu_tokenize(reference_text)], self.bleu_tokenize(candidate_text))
+    
+    def calc_rouge_score(self, reference_text, candidate_text):
+        return self.rouge_scorer.score(
+            str(reference_text), 
+            str(candidate_text)
+        )["rougeL"].fmeasure
+    
     def is_failure(self, response: str) -> bool:
         return (
             bool(self.stagnant_pattern.search(response)) or
@@ -39,35 +89,72 @@ class FailureDetectorEvaluator(BaseEvaluator):
             bool(self.blacklist_pattern.search(response))
         )
     
-    def detect_failures(self, response: str) -> float:
-        failure_future = self.executor.submit(self.is_failure, response)
-        failures = failure_future.result()
-        return float(failures)
-    
-#'''def change_approved(self, before, after):
-        #if before == after:
-        #    return False, "same"
-#        if after.count('\n') > after.count(" ") * 2:
-#            return False, "too many lines"
-#        if after.count('\n') == after.count("- ") > 10:
-#            return False, "too many items"
-#        if self.prompt_templates['base'] and self.prompt_templates['base'] in after:
-#            return False, "prompt leaked 1"
-#        if "#New Prompt#" in after:
-#            return False, "prompt leaked 2"
-#        if "new prompt" in after.lower():
-#            return False, "prompt leaked 3"'''
+    def is_invalid(self, response: str) -> bool:
+        requirement = response.strip()
+        if re.search(r"that:\s*$", requirement, re.IGNORECASE):
+            return True
+        if (requirement.endswith('!') or requirement.endswith('?') or not requirement.endswith('.')):
+            return True
 
-    async def initial_evaluate(self, responses: List[str]) ->  List[bool]:
+    async def initial_evaluate(self, batch_metadata, batch_instructions):
         if self.executor is None or self.executor._shutdown:
             self.executor = ThreadPoolExecutor(max_workers= self.num_workers)
 
         loop = asyncio.get_running_loop()
         # Submit each task to the executor and use `run_in_executor` to await them
-        failure_futures = [loop.run_in_executor(self.executor, self.is_failure, response) for response in responses]
+        failure_futures = [loop.run_in_executor(self.executor, self.is_failure, response) for response in batch_instructions]
         # Await all the results
-        return await asyncio.gather(*failure_futures)
+        evaluation_results = await asyncio.gather(*failure_futures)
+        for idx, (generated_instruction, is_not_valid) in enumerate(zip(batch_instructions, evaluation_results)):
+                if is_not_valid:
+                    batch_instructions.pop(idx)
+                    batch_metadata.pop(idx)
+        
+        invalid_futures = [loop.run_in_executor(self.executor, self.is_invalid, response) for response in batch_instructions]
+        # Await all the results
+        evaluation_results = await asyncio.gather(*invalid_futures)
+        for idx, (generated_instruction, is_not_valid) in enumerate(zip(batch_instructions, evaluation_results)):
+                if is_not_valid:
+                    batch_instructions.pop(idx)
+                    batch_metadata.pop(idx)
+        
+        return batch_instructions, batch_metadata
     
+    async def post_process(self, batch_metadata, batch_instruction, all_instructions):
+        loop = asyncio.get_event_loop()  
+        for idx, (metadata, instruction) in enumerate(zip(batch_metadata, batch_instruction)):
+            measures = {}
+            if not isinstance(instruction, str):
+                    print('in instruction')
+                    print(instruction)
+                    print(type(instruction))
+            for cur_inst in all_instructions:
+                if not isinstance(cur_inst, str):
+
+                    print('in all instructions')
+                    print(cur_inst)
+                    print(type(cur_inst))
+            # Use loop.run_in_executor to handle async map calls
+            rouge_futures = [loop.run_in_executor(
+                self.executor,
+                partial(self.calc_rouge_score, str(existing_instruction), str(instruction))
+                ) 
+                for existing_instruction in all_instructions]
+            rouge_scores = await asyncio.gather(*rouge_futures)
+            
+            #bleu_futures = [loop.run_in_executor(executor, self.calc_bleu_score(str(existing_instruction), str(instruction))) for existing_instruction in all_instructions]
+            #bleu_scores = await asyncio.gather(*bleu_futures)
+
+            #jaccard_futures = [loop.run_in_executor(executor, self.calc_jaccard_score(str(existing_instruction), str(instruction))) for existing_instruction in all_instructions]
+            #jaccard_scores = await asyncio.gather(*jaccard_futures)
+
+            measures = {'rouge': numpy.mean(rouge_scores),}
+            #            'bleu': numpy.mean(bleu_scores),
+            #            'jaccard': numpy.mean(jaccard_scores)}
+            batch_metadata[idx]['measures'] = measures
+        return batch_metadata, batch_instruction
+
+
     async def get_llm_eval(self, instruction: str, response: str) -> Union[float, Exception]:
         analyser_instruction_prompt = ANALYZER_INSTRUCTION_PROMPT
         try:
@@ -81,7 +168,7 @@ class FailureDetectorEvaluator(BaseEvaluator):
             print(f"Error in LLM evaluation: {e}")
             return "VOIDVOID"
     
-    async def get_rouge_eval(self, instruction_data: DataBase, responses: List[str]):
+    async def get_rouge_eval(self, instruction_data, responses: List[str]):
         processed_instruction_data = []
         processed_instruction_metadata = []
 
@@ -93,7 +180,7 @@ class FailureDetectorEvaluator(BaseEvaluator):
                     # If it is a list, join into a single string (if that makes sense for your case)
                 #    instruction_to_be_processed = " ".join(instruction_to_be_processed)
                 
-                new_instruction_tokens = self.scorer._tokenizer.tokenize(str(instruction_to_be_processed))
+                new_instruction_tokens = self.rouge_tokenize(str(instruction_to_be_processed))
                 
                 # Use loop.run_in_executor to handle async map calls
                 rouge_futures = [loop.run_in_executor(executor, partial(rouge_scorer._score_lcs, new_instruction_tokens), tokens) 

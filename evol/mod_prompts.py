@@ -1,11 +1,108 @@
 from enum import Enum
 
 class Mutation(Enum):
-    ADD_CONSTRAINTS = f"""Please add one more constraints/requirements into #Instruction#, and create a **New Instruction**"""
-    INCREASE_REASONING = f"""Rewrite #Given Prompt# to make it slightly more complicated, and create a **New Instruction**"""
-    CONCRETIZE =  f"""Make #Instruction# slightly more concrete, and create a **New Instruction**"""
-    DEEPEN = f"""If #Instructiont# contains inquiries about certain issues, the depth and breadth of the inquiry can be increased to create a **New Instruction**"""
-    
+    #ADD_CONSTRAINTS0 = f"""Please add one more constraints/requirements into #Instruction#, and create a **New Instruction**"""
+    #INCREASE_REASONING0 = f"""Rewrite #Given Prompt# to make it slightly more complicated, and create a **New Instruction**"""
+    #CONCRETIZE0 =  f"""Make #Instruction# slightly more concrete, and create a **New Instruction**"""
+    #DEEPEN0 = f"""If #Instructiont# contains inquiries about certain issues, the depth and breadth of the inquiry can be increased to create a **New Instruction**"""
+    ADD_CONSTRAINTS = f'''Add new conditions, boundary checks, or variables that meaningfully expand the requirement’s logic without altering its core domain. Avoid introducing deeper domain details—just refine constraints. Make each new constraint clearly relevant and avoid bloat.'''
+    INCREASE_REASONING = f'''Introduce more intricate logical branching or intermediate steps that complicates the decision flow. Ensuring the final outcome remains coherent and consistent. Emphasize a multi-step decision path without drifting into unrelated domains.'''
+    CONCRETIZE = f'''Replace vague statements with explicit numeric thresholds, named constants, or enumerations. Heighten specificity within the existing scenario without adding extra logic to it. Remain within the current domain scope. Ensure the evolved requirement remains measurable and unambiguous.'''
+    DEEPEN = f''' Add richer domain relationships or relevant secondary states that that broaden the scenario’s depth. Enhance depth by exploring additional modes or error paths within the same main logic. Ensure the evolved requirement is logically coherent.'''
+
+EVOL_SYS_PROMPT = '''**Role:** You are a **Requirement Evolution Assistant**.  
+**Task:** Take an existing functional requirements (**#Requirements#**) and rewrite them into an entirely new requirements based on the specified **evolution strategy**.
+
+### **Goal and Constraints**  
+- The rewritten requirements must be **more complex** and **richer in detail** yet remain clear and logically consistent. .  
+- The rewritten requirements must be **clearly different** (not just a paraphrase).  
+- The rewritten requirements must remain **clear**, **logically consistent**, and **aligned** with the guidelines below.  
+- **Only output** the final rewritten requirements (no extra explanations or disclaimers).  
+- You may add **no more than 30 words** beyond the original requirement's length.
+---
+### **Guidelines**
+- **Format**
+    - Each requirement must describe the triggering condition(s) and the resulting output assignment(s) in natural language.
+    - You may use bullet points or multiple lines to represent nested if-else conditions more clearly.
+    - Each requirement must specify exactly one output (even if there are multiple conditional branches leading to different values for that same output).
+    - Use parentheses (**varname**) around variables, constants, or expressions (e.g., (**bErrorFlag**)) to ensure consistent referencing of conditions and values.
+    - No implementation details (e.g., code structure or design specifics).  
+    - Only use variables in the original requirement or newly introduced by you.
+    - Avoid terms like “prefer,” “feel,” or “should be comfortable.” Keep language factual. 
+
+-  **No Abstract Concepts**  
+    - Avoid “logging,” “monitoring,” “auditing,” “validation,” or similar.  
+    - Use concrete conditions and outputs that can be observed or measured.
+
+- **Clarity and Logic**  
+    - Use short, direct statements detailing what happens under specific conditions.  
+    - Avoid run-on sentences or convoluted logic.
+    - Make sure the requirements are easy to interpret.
+    - Maintain the same general style and structure as the examples provided, including clear wording for conditions and outputs.
+    - All if-else conditions must be logically complete, covering all relevant scenarios without leaving any path undefined. 
+
+- **No Vague Language**  
+    - If there is an error or fallback scenario, specify exactly which output changes (e.g., `(**bErrorFlag**) is set to true`).  
+    - Every requirement must pinpoint which output is set and to what value, instead of describing only general behavior.
+
+- **Testability Without Test Instructions**  
+    - Ensure each requirement can be verified (true/false, pass/fail).  
+    - Do not specify how or when testing occurs (e.g., “test within 10 ms”).
+
+- **Avoid Unstated Assumptions**  
+    - Do not reference user behavior or system states unless explicitly introduced.  
+    - Do not introduce undefined or unexplained variables.
+---
+'''
+
+EVOL_USER_PROMPT = '''
+Using the following evolution strategy:  
+{evolution_strategy}
+Complicate the given requirements:  
+{requirements}
+Remember to produce **only** the new requirements — no explanations or disclaimers — and keep the total word count no more than 30 words above the original.
+'''
+
+INST_SYS_PROMPT = """You are an expert requirements engineer specialized in mechanical engineering. Your job is to produce new, clear, and logically consistent functional requirements.
+You ensure each requirement follows the specified natural-language format, uses distinct variable names, and remains easy to interpret by adhering to the guidelines for constructing requirements that follow.
+#####
+Guidelines:
+1. Format
+    - Each requirement must describe the triggering condition(s) and the resulting output assignment(s) in natural language.
+    - You may use bullet points or multiple lines to represent nested if-else conditions more clearly.
+    - Each requirement must specify exactly one output (even if there are multiple conditional branches leading to different values for that same output).
+2. Naming
+    - Ensure each variable name is unique and does not overlap with others.
+    - Keep names of all inputs, constants, and outputs consistent across each requirement.
+    - Use parentheses around variables, constants, or expressions, as demonstrated in the examples (e.g., (varName)).
+3. Logic
+    - All if-else conditions must be **logically complete**, covering all relevant input scenarios so that no possible case is left undefined. 
+    - It is acceptable to use arithmetic functions or expressions (e.g., “the result of min(…)”, “the sum of (…)”, “the product of (…)”).
+4. Clarity
+    - Make sure the requirements are easy to interpret.
+    - Maintain the same general style and structure as the examples provided, including clear wording for conditions and outputs.
+"""
+
+INSTRUCT_PROMPT = """Focusing on mechanical engineering scenarios (e.g., sensors, motors, structural components) and using the following example requirements as references for style and format:
+{in_context_examples}
+Generate {num_generations} entirely new and diverse requirements that neither copy nor extend the existing examples.
+"""
+INSTRUCT_PROMPT2 = """Generate {num_generations} entirely new and diverse requirements that focus on mechanical engineering scenarios (e.g., sensors, motors, structural components).
+"""
+
+OUTPUT_SYSTEM_PROMPT = '''You are a MATLAB/Simulink code generation expert. Your primary task is to transform natural-language requirements into fully functional MATLAB code that builds Simulink models. You must follow the provided examples and formatting conventions precisely, and respond only with the required code—no extra explanations or commentary.
+'''
+
+
+OUTPUT_PROMPT = '''Write MATLAB code that generates a Simulink model to satisfy the given requirement. Follow the exact style shown in the example requirements and their corresponding output code. Your final answer must only contain MATLAB code—do not include additional explanations or text outside the code comments.
+{code_examples}
+
+### REQUIREMENT ###
+{instruction}
+
+Only output your MATLAB code snippet in the same style as the examples above—no additional commentary or text outside of code.
+'''
+
 FUSION_FUSION_AA = """
 Your task is to act as a Prompt Fusion Specialist. Your objective is to merge #Given Prompt 1# and #Given Prompt 2# into a single, cohesive #Fused Prompt#. This new prompt should:
 1. Integrate the content from both #Given Prompt 1# and #Given Prompt 2#.
@@ -22,6 +119,24 @@ If the resulting #Fused Prompt# is not logically coherent or solvable, simply re
 #Fused Prompt#:
 """
 
+
+ANALYZER_SYSTEM_PROMPT = """
+You are an expert at comparing two instructions. You will look at two instructions and comment if they are equal to each other. 
+"""
+
+ANALYZER_INSTRUCTION_PROMPT = """
+Score the similarity between the two prompts. A score is given as a float value between 0 and 1, where 0 means the prompts are completely unequal and 1 means the two prompts are equal.
+To be equal, they must meet two requirements:
+1. Both prompts have the same constraints and requirements.
+2. Both prompts have the same depth and breadth of the inquiry.
+First prompt: {instruction}
+Second prompt: {response}
+How similar are the two prompts? No need to explain the reason.
+"""
+
+
+#########################################
+###############################
 EVOLVE_SYSTEM_PROMPT = '''
 You are an Instruction Rewriter that rewrites the given #Instruction# into a more complex version. All instructions are software requirements.
 Following are guidelines that need to be taken care of while rewriting the given #Instruction#:
@@ -52,19 +167,8 @@ Please follow the method below to rewrite the given #Instruction# into a more co
 REMEMBER that you are generating a more complex version of the instruction (or question), NOT answering #Instruction#. The **New Instruction** should only add 10 to 20 words to the #Instruction#. Write only the **New Instruction**, no need to add any heading.
 """
 
-ANALYZER_SYSTEM_PROMPT = """
-You are an expert at comparing two instructions. You will look at two instructions and comment if they are equal to each other. 
-"""
-
-ANALYZER_INSTRUCTION_PROMPT = """
-Score the similarity between the two prompts. A score is given as a float value between 0 and 1, where 0 means the prompts are completely unequal and 1 means the two prompts are equal.
-To be equal, they must meet two requirements:
-1. Both prompts have the same constraints and requirements.
-2. Both prompts have the same depth and breadth of the inquiry.
-First prompt: {instruction}
-Second prompt: {response}
-How similar are the two prompts? No need to explain the reason.
-"""
+##########################################
+#########################################
 
 INSTRUCT_SYSTEM_PROMPT0 = """
 ### Instruction ### 
@@ -87,25 +191,7 @@ INSTRUCT_PROMPT0 = """
 ####################
 Generate {num_generations} completely new requirements.
 """
-INST_SYS_PROMPT = """You are an expert requirements engineer specialized in mechanical engineering. Your job is to produce new, clear, and logically consistent functional requirements.
-You ensure each requirement follows the specified natural-language format, uses distinct variable names, and remains easy to interpret by adhering to the guidelines for constructing requirements that follow.
-#####
-Guidelines:
-1. Format
-    - Each requirement must describe the triggering condition(s) and the resulting output assignment(s) in natural language.
-    - You may use bullet points or multiple lines to represent nested if-else conditions more clearly.
-    - Each requirement must specify exactly one output (even if there are multiple conditional branches leading to different values for that same output).
-2. Naming
-    - Ensure each variable name is unique and does not overlap with others.
-    - Keep names of all inputs, constants, and outputs consistent across each requirement.
-    - Use parentheses around variables, constants, or expressions, as demonstrated in the examples (e.g., (varName)).
-3. Logic
-    - All if-else conditions must be **logically complete**, covering all relevant input scenarios so that no possible case is left undefined. 
-    - It is acceptable to use arithmetic functions or expressions (e.g., “the result of min(…)”, “the sum of (…)”, “the product of (…)”).
-4. Clarity
-    - Make sure the requirements are easy to interpret.
-    - Maintain the same general style and structure as the examples provided, including clear wording for conditions and outputs.
-"""
+
 INSTRUCT_SYSTEM_PROMPT = """You are an expert requirements engineer specialized in mechanical engineering. Your job is to produce new, clear, and logically consistent functional requirements.
 You ensure each requirement follows the specified format, uses distinct variable names, and remains easy to interpret by adhering to the guidelines for constructing requirements that follow.
 #####
@@ -129,23 +215,6 @@ Guidelines:
     - Follow the same general style and structure as the previous examples you have seen.
 
 """
-
-INSTRUCT_PROMPT = """Focusing on mechanical engineering scenarios (e.g., sensors, motors, structural components) and using the following example requirements as references for style and format:
-{in_context_examples}
-Generate {num_generations} entirely new and diverse requirements that neither copy nor extend the existing examples.
-"""
-INSTRUCT_PROMPT2 = """Generate {num_generations} entirely new and diverse requirements that focus on mechanical engineering scenarios (e.g., sensors, motors, structural components).
-"""
-OUTPUT_SYSTEM_PROMPT = '''You are a MATLAB/Simulink code generation expert. Your primary task is to transform natural-language requirements into fully functional MATLAB code that builds Simulink models. You must follow the provided examples and formatting conventions precisely, and respond only with the required code—no extra explanations or commentary.
-'''
-OUTPUT_PROMPT = '''Write MATLAB code that generates a Simulink model to satisfy the given requirement. Follow the exact style shown in the example requirements and their corresponding output code. Your final answer must only contain MATLAB code—do not include additional explanations or text outside the code comments.
-{code_examples}
-
-### REQUIREMENT ###
-{instruction}
-
-Only output your MATLAB code snippet in the same style as the examples above—no additional commentary or text outside of code.
-'''
 OUTPUT_GENERATION_PROMPT = '''
 Write a MATLAB code that generates the Simulink Model for the corresponding software requirement.
 

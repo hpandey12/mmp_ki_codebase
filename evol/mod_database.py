@@ -13,6 +13,8 @@ from rouge_score import rouge_scorer
 from datetime import datetime
 from mod_dataclasses import ExperimentDecodingArguments, OpenAIDecodingArguments
 from mod_generator import OpenAIGenerator
+
+from mod_evaluator import FailureDetectorEvaluator
 from mod_prompts import INSTRUCT_PROMPT, OUTPUT_SYSTEM_PROMPT, OUTPUT_GENERATION_PROMPT
 
 
@@ -34,6 +36,7 @@ class DataBase:
         self.all_instructions = []
         self.all_instruction_tokens = []
         self.generated_instruction_metadata = []
+        self.buffer_instruction_data = []
         self.buffer_context_data = []
     
     def convert_excel_to_jsonl(self):
@@ -82,7 +85,7 @@ class DataBase:
         
         elif new_experiment == "Y" and create_new_output_directory == "N":
             self.convert_excel_to_jsonl()
-            self.print_experiment_details()
+            #self.print_experiment_details()
             print('###### initialising experiment ######')
             print(self.experiment_details_text)
             self.output_write_directory = self.output_directory
@@ -137,102 +140,64 @@ class DataBase:
                     
         scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
         self.all_instructions +=  self.seed_instruction_data + self.machine_instruction_data
-        self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
-        
+        self.all_instruction_tokens += [self.components['evaluator'].rouge_tokenize(inst) for inst in self.all_instructions]
 
-
-    def print_experiment_details(self) -> None:
-        experiment_details = """
-        ##############################################
-        Experiment [date]_[time]: {dateTime}
-        Number of generated instructions: {numInstructions}
-        Model used: {modelName}
-       
-        Batch size: {batchSize}
-        Temperature: {temperature}
-        Top_P: {topP}
-        ##############################################
-        Instruction prompt used:
-        {prompt}
-        """
-         #Number of in-context examples used: {numPromptInstructions}
-        # Number of human in-context examples used: {numPromptInstructions} - {numMachinePrompts}
-        self.experiment_details_text = experiment_details.format(dateTime = self.decoded_experiment_args['experiment_name'],
-                                                       numInstructions = self.decoded_experiment_args['num_instructions_to_generate'],
-                                                       modelName = self.decoded_experiment_args['model'],
-                                                       #numPromptInstructions = self.decoded_experiment_args['num_prompt_instructions'],
-                                                       #numMachinePrompts = self.decoded_experiment_args['num_machine_generated_prompts'],
-                                                       batchSize = self.decoded_experiment_args['request_batch_size'], 
-                                                       temperature = self.decoded_experiment_args['temperature'],
-                                                       topP = self.decoded_experiment_args['top_p'],
-                                                       prompt = INSTRUCT_PROMPT)
-
-
-    async def append_results(self, instruct_instructions: List[str] = None, instruct_metadata = None, evol_instructions: List[str] = None, evol_metadata = None, accept_percentage: float = 1.0):
-        self.all_instruction_tokens = []
-        instruct_check = 0
-        evol_check = 0
-        #######################
-        if instruct_instructions and instruct_metadata:
-            instruct_check = 1
-        
-        if evol_instructions and evol_metadata:
-            evol_check = 1
-        
-        if instruct_check == 0 and evol_check == 0:
-                return None
-        
-        else:
-            if instruct_check == 1:
-                if evol_check == 1:
-                    generated_total_instructions = instruct_instructions + evol_instructions
-                    generated_total_metadata = instruct_metadata + evol_metadata
-                elif evol_check == 0:
-                    generated_total_instructions = instruct_instructions
-                    generated_total_metadata = instruct_metadata
+    async def initial_filter_batch_response_async(self, batch_generated_metadata, batch_generated_instructions):
+        processed_responses = []
+        processed_metadata = []
+        for batch_instructions, batch_metadata in zip(batch_generated_instructions, batch_generated_metadata):
+            initial_filtered_instructions, initial_filtered_metadata = await self.components['evaluator'].initial_evaluate(batch_metadata, batch_instructions)
             
-            if instruct_check == 0:
-                if evol_check == 1:
-                    generated_total_instructions = evol_instructions
-                    generated_total_metadata = evol_metadata
-            
-            
-            generated_total_data = list(zip(generated_total_instructions, generated_total_metadata))
-            random.shuffle(generated_total_data)
-
-            generated_total_data = random.sample(generated_total_data, int(accept_percentage*len(generated_total_data)))
-            generated_instructions_to_append, generated_metadata_to_append = zip(*generated_total_data)
-
+            processed_responses.append(initial_filtered_instructions)
+            processed_metadata.append(initial_filtered_metadata)
         
-            scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
-            self.all_instructions += generated_instructions_to_append
-            self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
-            self.machine_instruction_data += generated_instructions_to_append
-            jdump(self.machine_instruction_data, os.path.join(self.output_write_directory, "regen.json"))
+        return processed_metadata, processed_responses
 
-            async def generate_single(prompt: str) -> str:
-                return await self.components['generator'].agenerate(prompts_or_messages = prompt, system_prompt = OUTPUT_SYSTEM_PROMPT)
-            
-            for id, metadata in enumerate(generated_metadata_to_append):
-                metadata['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
+    async def post_process_batch_results(self, batch_generated_metadata, batch_generated_instructions):
+        post_processed_metadata = []
+        post_processed_instructions = []
+        for batch_metadata, batch_instructions in zip(batch_generated_metadata, batch_generated_instructions):
+            processed_metadata, processed_instructions = await self.components['evaluator'].post_process(batch_metadata, batch_instructions, self.all_instructions)
+            post_processed_metadata.append(processed_metadata)
+            post_processed_instructions.append(processed_instructions)
+        return post_processed_metadata, post_processed_instructions
 
-            responses = []
-            split_metadata = [generated_metadata_to_append[x:x+5] for x in range(0, len(generated_metadata_to_append), 5)]
-            for metadata in split_metadata:
-                for data in metadata: 
-                    context_examples = random.sample(self.buffer_context_data, len(self.decoded_experiment_args['num_output_examples']))
-                    output_examples = ''
-                    for idx, instruct_output_instance in enumerate(context_examples):
-                        output_examples += f"EXAMPLE INSTRUCTION: {instruct_output_instance[0]}\n"
-                        output_examples += f"EXAMPLE OUTPUT:\n{instruct_output_instance[1]}\n"
-                    tasks = generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(code_examples= output_examples, instruction= data['generated_instruction']))
-                responses += await asyncio.gather(*tasks)
-            
-            for response, metadata in zip(responses, generated_metadata_to_append):
-                metadata['generated_output'] = response
-            self.generated_instruction_metadata += generated_metadata_to_append
-            jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen1_with_metadata.json"))
+    async def append_batch_results(self, batch_generated_metadata, batch_generated_instructions):
+        for batch_metadata, batch_instructions in zip(batch_generated_metadata, batch_generated_instructions):
+            await self.append_results(batch_metadata, batch_instructions)
     
+    async def append_results(self, batch_metadata, batch_instructions):
+        id = 0
+        self.all_instructions += batch_instructions
+        #self.all_instruction_tokens += [scorer._tokenizer.tokenize(inst) for inst in self.all_instructions]
+        self.machine_instruction_data += batch_instructions
+        jdump(self.machine_instruction_data, os.path.join(self.output_write_directory, "regen.json"))
+        for idx, (metadata, instructions) in enumerate(zip(batch_metadata, batch_instructions)):
+            
+
+            async def generate_single(prompt) -> str:
+                return await self.components['generator'].agenerate(prompt_or_messages = prompt, system_prompt = OUTPUT_SYSTEM_PROMPT)
+            #print(metadata['generated_instruction'])
+            batch_metadata[idx]['idx'] = len(self.machine_instruction_data) - len(self.seed_instruction_data) + id
+            id += 1
+        tasks = []
+        responses = []
+        #split_metadata = [generated_metadata_to_append[x] for x in range(0, len(generated_metadata_to_append), 5)]
+        #print(split_metadata)
+        for metadata in batch_metadata:
+            context_examples = random.sample(self.buffer_context_data, self.decoded_experiment_args['num_output_code_examples'])
+            output_examples = ''
+            for idx, instruct_output_instance in enumerate(context_examples):
+                output_examples += f"EXAMPLE INSTRUCTION: {instruct_output_instance[0]}\n"
+                output_examples += f"EXAMPLE OUTPUT:\n{instruct_output_instance[1]}\n"
+            tasks.append(generate_single(prompt= OUTPUT_GENERATION_PROMPT.format(code_examples= output_examples, instruction= metadata['generated_instruction'])))
+        responses = await asyncio.gather(*tasks)
+            
+        for response, metadata in zip(responses, batch_metadata):
+            metadata['generated_output'] = response
+        self.generated_instruction_metadata += batch_metadata
+        jdump(self.generated_instruction_metadata, os.path.join(self.output_write_directory, "regen1_with_metadata.json"))
+            
     async def fix_index(self):
         print("repairing indexes and post-processing outputs")
         async def generate_single(prompt: str) -> str:

@@ -20,3 +20,4 @@ hf_xet
 cuda
 Jinja2
 jsonlines
+sentence-transformers
