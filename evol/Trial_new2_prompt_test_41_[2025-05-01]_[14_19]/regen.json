@@ -1,0 +1,17 @@
+[
+    "If (**bOverTempSensor**) is true and (**tMotorTemp**) is greater than (**tMaxMotorTemp_C**), the system shall always satisfy that (**bMotorShutdownCmd**) is set to true. Otherwise, (**bMotorShutdownCmd**) is set to false.",
+    "The system shall always satisfy that (**vFanSpeedCmd**) is set to the result of: ((**tHeatExchangerInlet**) \u2013 (**tCoolantOut**)) * (**kFanGain_C**).",
+    "The system shall always satisfy that if ((**fHydrPress**) is less than (**fMinHydrPress_C**)), then (**bHydrAlarm**) is set to true. Else, (**bHydrAlarm**) is set to false.",
+    "If ((**bPosSensorActive**) is true) and ((**xPosActual**) does not equal (**xPosTarget**)), the system shall always satisfy that (**bActuatorMoveReq**) is set to true. Else, (**bActuatorMoveReq**) is set to false.",
+    "If (**bStrainGaugeFault**) is true or (**nStrainGaugeVal**) exceeds (**nStrainGaugeMax_C**), the system shall always satisfy that (**bStrucIntegrityWarn**) is set to true. Otherwise, (**bStrucIntegrityWarn**) is set to false.",
+    "If (**bHydraulicPressureLow**) is true and (**tAmbientTemp**) is less than (**tMinOpTemp_C**), the system shall always satisfy that (**bHydraulicPumpCmd**) is set to false. Otherwise, (**bHydraulicPumpCmd**) is set to true.",
+    "If (**bManualOverride**) is true, the system shall always satisfy that (**nActuatorPositionCmd**) is set to (**nManualSetpoint**). Otherwise, (**nActuatorPositionCmd**) is set to (**nAutoSetpoint**).",
+    "If (**bProximitySensor**) is true or (**dObstacleDist**) is less than (**dSafeDist_C**), the system shall always satisfy that (**bEmergencyBrakeCmd**) is set to true. Otherwise, (**bEmergencyBrakeCmd**) is set to false.",
+    "The system shall always satisfy that if ((**fLoadCellReading**) exceeds (**fMaxLoad_C**)), then (**bOverloadAlarm**) is set to true. Else, (**bOverloadAlarm**) is set to false.",
+    "The system shall always satisfy that (**aVibrationLevel**) is set to the absolute value of ((**aSensorX**) + (**aSensorY**) + (**aSensorZ**)) divided by (**nActiveSensors**).",
+    "**Valve Position Control**",
+    "**Fan Speed Regulation**",
+    "**Motor Start Command**",
+    "**Load Limit Warning**",
+    "**Temperature Sensor Alarm**"
+]
