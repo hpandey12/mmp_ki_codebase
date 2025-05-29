@@ -1,12 +1,27 @@
+# This file defines a base evaluator interface and a specialized evaluator 
+# for detecting potential failures in generated responses. Also includes 
+# methods for evaluating text with ROUGE, BLEU, or via a language model.
+
 from abc import ABC, abstractmethod
 from typing import List, Union, Any
 
 class BaseEvaluator(ABC):
+    """
+    Base interface for evaluators. 
+    All evaluators must implement 'initial_evaluate'.
+    """
     @abstractmethod
-    def initial_evaluate(self, metadata, instruction) ->  List[bool]:
+    def initial_evaluate(self, metadata, instruction) -> List[bool]:
+        """
+        Abstract method for initial evaluation of instructions.
+        Subclasses should implement their specialized logic.
+        """
         pass
-    #def evaluate(self, instructions: List[str], responses: List[str], eval_type: str = None) -> List[float]:
-    #    pass
+    # The following method signature is commented out but might be used 
+    # later for further evaluation logic:
+    # 
+    # def evaluate(self, instructions: List[str], responses: List[str], eval_type: str = None) -> List[float]:
+    #     pass
 
 import asyncio
 from typing import List, Tuple
@@ -14,36 +29,39 @@ import re
 import numpy
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from functools import partial
+
+# For text similarity scoring
 from rouge_score import rouge_scorer
 import nltk
 from nltk.translate.bleu_score import sentence_bleu
+
+# Optionally used for embedding-based analysis
 from sentence_transformers import SentenceTransformer
 import torch
+
+# Interface for generation modules (e.g., OpenAI, Hugging Face models)
 from mod_generator import BaseGenerator
+
+# Additional prompts for advanced evaluation
 from mod_prompts import ANALYZER_INSTRUCTION_PROMPT, ANALYZER_SYSTEM_PROMPT
 
 
 class FailureDetectorEvaluator(BaseEvaluator):
     """
     A specialized evaluator class that detects potential "failure" responses 
-    based on predefined regular-expression patterns. It also checks for invalid 
-    formatting, calculates ROUGE/BLEU-based similarity scores, and can remove 
-    instructions from a batch if they fail certain criteria.
+    using regular-expression patterns. It also performs checks for invalid 
+    formatting, calculates semantic similarities (ROUGE/BLEU), and can update 
+    instruction lists to remove any items that fail.
     """
 
     def __init__(self, generator: BaseGenerator, max_workers: int = 4):
         """
-        Initialize the FailureDetectorEvaluator with:
-          - a text generator (though not heavily used here),
-          - a maximum number of worker threads for parallel processing.
-
-        This constructor also compiles several regex patterns used 
-        to detect "failure" responses and sets up a ROUGE scorer 
-        and an embedding model if needed.
+        :param generator: A text generator interface used for LLM-based evaluations.
+        :param max_workers: Maximum number of workers for threading parallelization.
         """
         self.generator = generator
 
-        # Patterns used to detect various "failure" signals in text
+        # Define regex patterns for different types of "failure" signals
         self.stagnant_pattern = re.compile(
             r"\b(understood|thank you|noted|got it|okay|alright)\b.*\?$",
             re.IGNORECASE
@@ -61,19 +79,19 @@ class FailureDetectorEvaluator(BaseEvaluator):
             re.IGNORECASE
         )
 
-        # A thread pool executor allows us to run blocking tasks in parallel
+        # Thread pool executor for async/batched operations
         self.executor = ThreadPoolExecutor(max_workers=max_workers)
         self.num_workers = max_workers
         
-        # ROUGE scorer for text similarity
+        # Scorer for ROUGE-L computations
         self.rouge_scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=False)
-        # SentenceTransformer for embedding-based analyses (not shown in detail here)
-        self.embedding_model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
+        # Optionally, an embedding model can be used (commented out here)
+        # self.embedding_model = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
     
     def rouge_tokenize(self, text):
         """
-        Tokenize a text string for the ROUGE scorer. If text is not 
-        a string, it prints the content for debugging and converts it to string.
+        Tokenize a text string using the internal ROUGE scorer's tokenizer.
+        If the text is not a string, it prints the data for debugging.
         """
         if not isinstance(text, str):
             print(text)
@@ -81,8 +99,8 @@ class FailureDetectorEvaluator(BaseEvaluator):
     
     def bleu_tokenize(self, text):
         """
-        Tokenize a text (or a list of text tokens) using NLTK's word_tokenize. 
-        Prints the text for debugging.
+        Tokenize a string or list of strings using NLTK. 
+        Prints the text (for debugging) before tokenization.
         """
         if isinstance(text, list):
             text = ' '.join(text)
@@ -91,10 +109,10 @@ class FailureDetectorEvaluator(BaseEvaluator):
 
     def structural_analysis(self, text):
         """
-        Simple function that does a basic structural analysis of 'text', counting 
-        how many times words like "if", "else if", "else", and "output" appear.
+        Perform a simple structural analysis of the text by counting occurrences 
+        of specific keywords (if, else if, else, output).
         
-        Returns a dictionary with these counts.
+        Returns a dict with the counts of each keyword found.
         """
         lower_text = str(text).lower()
         num_if       = lower_text.count("if")
@@ -110,16 +128,15 @@ class FailureDetectorEvaluator(BaseEvaluator):
     
     def generate_ngrams(self, tokens, n=2):
         """
-        Return a list of n-grams (tuples) from a sequence of tokens.
-        For example, n=2 yields bigrams.
+        Create a list of n-grams from a tokenized list of words. Defaults to bigrams (n=2).
+        For example, ['hello', 'world'] -> [('hello', 'world')] for n=2.
         """
         return list(zip(*[tokens[i:] for i in range(n)]))
 
     def calc_jaccard_score(self, text_a, text_b, n=2):
         """
-        Calculate Jaccard similarity between two texts based on n-grams.
-        Jaccard = intersection / union. Tokenize both texts, then generate 
-        n-grams and compute intersection over union.
+        Compute a Jaccard similarity score (intersection over union) 
+        for two texts based on their n-grams. 
         """
         tokens_a = self.bleu_tokenize(text_a)
         tokens_b = self.bleu_tokenize(text_b)
@@ -131,8 +148,8 @@ class FailureDetectorEvaluator(BaseEvaluator):
 
     def calc_bleu_score(self, reference_text, candidate_text):
         """
-        Use NLTK's sentence_bleu to calculate a BLEU score comparing 
-        candidate_text to a reference_text.
+        Calculate the BLEU score using NLTK's sentence_bleu, passing 
+        the reference_text and candidate_text as tokenized lists.
         """
         return sentence_bleu(
             [self.bleu_tokenize(reference_text)], 
@@ -141,8 +158,8 @@ class FailureDetectorEvaluator(BaseEvaluator):
     
     def calc_rouge_score(self, reference_text, candidate_text):
         """
-        Use the stored ROUGE scorer to compute the fmeasure for 'rougeL' 
-        between reference_text and candidate_text.
+        Calculate the F-measure for 'rougeL' between reference_text and candidate_text 
+        using the configured 'rouge_scorer'.
         """
         return self.rouge_scorer.score(
             str(reference_text), 
@@ -151,11 +168,8 @@ class FailureDetectorEvaluator(BaseEvaluator):
     
     def is_failure(self, response: str) -> bool:
         """
-        Return True if the response matches any of the 'failure' patterns:
-        - 'stagnant_pattern'
-        - 'insufficient_pattern'
-        - 'loss_pattern'
-        - 'blacklist_pattern'
+        Return True if the 'response' matches any of the known failure patterns, 
+        such as 'stagnant_pattern', 'loss_pattern', etc.
         """
         return (
             bool(self.stagnant_pattern.search(response)) or
@@ -166,9 +180,9 @@ class FailureDetectorEvaluator(BaseEvaluator):
     
     def is_invalid(self, response: str) -> bool:
         """
-        Return True if the response is invalid based on certain heuristics:
-        - If the response ends with "that: "
-        - If the response ends with ! or ? or doesn't end with a period
+        Return True if the 'response' is considered invalid based on:
+        - trailing "that:" 
+        - ending with '!' or '?' or lacking a final period.
         """
         requirement = response.strip()
         if re.search(r"that:\s*$", requirement, re.IGNORECASE):
@@ -178,105 +192,93 @@ class FailureDetectorEvaluator(BaseEvaluator):
 
     async def initial_evaluate(self, batch_metadata, batch_instructions):
         """
-        Asynchronous evaluation of a batch of instructions to filter out 
-        failures or invalid instructions, removing them from further processing.
-        
-        :param batch_metadata: Metadata corresponding to each instruction.
-        :param batch_instructions: The actual instructions to be filtered.
-        
-        :return: A tuple (batch_instructions, batch_metadata) with 
-                 any invalid items removed.
+        Asynchronously evaluate a batch of instructions by:
+        - Detecting "failure" responses and removing them
+        - Checking invalid formats and removing them
+        Returns updated lists of instructions and metadata.
         """
-        # Recreate or reactivate the executor if necessary
+        # Ensure the executor is active
         if self.executor is None or self.executor._shutdown:
             self.executor = ThreadPoolExecutor(max_workers=self.num_workers)
 
         loop = asyncio.get_running_loop()
         
-        # 1) Check for "failure" instructions in parallel threads
+        # 1) Detect failures in parallel
         failure_futures = [
-            loop.run_in_executor(self.executor, self.is_failure, response) 
+            loop.run_in_executor(self.executor, self.is_failure, response)
             for response in batch_instructions
         ]
-        # Gather the results
         evaluation_results = await asyncio.gather(*failure_futures)
 
-        # Remove items marked as failure
+        # Remove failed instructions
         for idx, (generated_instruction, is_not_valid) in enumerate(zip(batch_instructions, evaluation_results)):
             if is_not_valid:
                 batch_instructions.pop(idx)
                 batch_metadata.pop(idx)
         
-        # 2) Check for "invalid" instructions in parallel threads
+        # 2) Detect invalid instructions in parallel
         invalid_futures = [
-            loop.run_in_executor(self.executor, self.is_invalid, response) 
+            loop.run_in_executor(self.executor, self.is_invalid, response)
             for response in batch_instructions
         ]
-        # Gather the results
         evaluation_results = await asyncio.gather(*invalid_futures)
 
-        # Remove items marked as invalid
+        # Remove invalid instructions
         for idx, (generated_instruction, is_not_valid) in enumerate(zip(batch_instructions, evaluation_results)):
             if is_not_valid:
                 batch_instructions.pop(idx)
                 batch_metadata.pop(idx)
         
-        # Return the filtered instructions and metadata
         return batch_instructions, batch_metadata
     
     async def post_process(self, batch_metadata, batch_instruction, all_instructions):
         """
-        Post-processing step run after instructions have been initially 
-        evaluated. Computes average ROUGE scores among the new instructions 
-        vs. all existing instructions, storing the result in 'batch_metadata'.
-        
-        :param batch_metadata: Metadata for the final set of instructions.
-        :param batch_instruction: The final list of instructions after filtering.
-        :param all_instructions: All instructions to compare against for scoring.
-        
-        :return: Updated (batch_metadata, batch_instruction) with similarity measures added.
+        Compute average ROUGE similarity scores for each instruction in 'batch_instruction' 
+        compared to every item in 'all_instructions'. Store the results under 'measures' 
+        in 'batch_metadata'.
         """
-        loop = asyncio.get_event_loop()  
+        loop = asyncio.get_event_loop()
         for idx, (metadata, instruction) in enumerate(zip(batch_metadata, batch_instruction)):
-            measures = {}
+            # Debug checks if instruction is a string
             if not isinstance(instruction, str):
-                    print('in instruction')
-                    print(instruction)
-                    print(type(instruction))
+                print('in instruction')
+                print(instruction)
+                print(type(instruction))
+            
+            # Debug checks for type of each instruction in 'all_instructions'
             for cur_inst in all_instructions:
                 if not isinstance(cur_inst, str):
-
                     print('in all instructions')
                     print(cur_inst)
                     print(type(cur_inst))
-            # Use loop.run_in_executor to handle async map calls
-            rouge_futures = [loop.run_in_executor(
-                self.executor,
-                partial(self.calc_rouge_score, str(existing_instruction), str(instruction))
-                ) 
-                for existing_instruction in all_instructions]
+
+            # Use partial to prepare arguments for parallel calls
+            rouge_futures = [
+                loop.run_in_executor(
+                    self.executor,
+                    partial(self.calc_rouge_score, str(existing_instruction), str(instruction))
+                )
+                for existing_instruction in all_instructions
+            ]
             rouge_scores = await asyncio.gather(*rouge_futures)
             
-            #bleu_futures = [loop.run_in_executor(executor, self.calc_bleu_score(str(existing_instruction), str(instruction))) for existing_instruction in all_instructions]
-            #bleu_scores = await asyncio.gather(*bleu_futures)
-
-            #jaccard_futures = [loop.run_in_executor(executor, self.calc_jaccard_score(str(existing_instruction), str(instruction))) for existing_instruction in all_instructions]
-            #jaccard_scores = await asyncio.gather(*jaccard_futures)
-
-            measures = {'rouge': numpy.mean(rouge_scores),}
-            #            'bleu': numpy.mean(bleu_scores),
-            #            'jaccard': numpy.mean(jaccard_scores)}
+            # If needed, BLEU or Jaccard might be computed similarly 
+            measures = {'rouge': numpy.mean(rouge_scores)}
             batch_metadata[idx]['measures'] = measures
+        
         return batch_metadata, batch_instruction
 
-
     async def get_llm_eval(self, instruction: str, response: str) -> Union[float, Exception]:
+        """
+        Use the stored generator to obtain an LLM-based evaluation of 
+        'response' vs. 'instruction', using a specialized prompt.
+        Returns the raw LLM response or 'VOIDVOID' on exception.
+        """
         analyser_instruction_prompt = ANALYZER_INSTRUCTION_PROMPT
         try:
             result = await self.generator.agenerate(
                 prompt_or_messages=analyser_instruction_prompt.format(instruction=instruction, response=response),
                 system_prompt=ANALYZER_SYSTEM_PROMPT,
-                #temperature=0.0
             )
             return result
         except Exception as e:
@@ -284,46 +286,64 @@ class FailureDetectorEvaluator(BaseEvaluator):
             return "VOIDVOID"
     
     async def get_rouge_eval(self, instruction_data, responses: List[str]):
+        """
+        Asynchronously compute ROUGE-L scores for a set of 'responses' compared 
+        to pre-tokenized instruction data in 'instruction_data'.
+
+        Returns a tuple (processed_instruction_metadata, processed_instruction_data),
+        where the first is a list of mean ROUGE scores and the second is the list 
+        of instructions retained.
+        """
         processed_instruction_data = []
         processed_instruction_metadata = []
 
-        loop = asyncio.get_event_loop()   
+        loop = asyncio.get_event_loop()
         with self.executor as executor:
             for instruction_to_be_processed in responses:
-                 # Check and ensure instruction_to_be_processed is a string
-                #if isinstance(instruction_to_be_processed, list):
-                    # If it is a list, join into a single string (if that makes sense for your case)
-                #    instruction_to_be_processed = " ".join(instruction_to_be_processed)
-                
+                # Tokenize the candidate instruction
                 new_instruction_tokens = self.rouge_tokenize(str(instruction_to_be_processed))
                 
-                # Use loop.run_in_executor to handle async map calls
-                rouge_futures = [loop.run_in_executor(executor, partial(rouge_scorer._score_lcs, new_instruction_tokens), tokens) 
-                                for tokens in instruction_data.all_instruction_tokens]
+                # For each set of tokens in instruction_data, compute partial ROUGE.
+                rouge_futures = [
+                    loop.run_in_executor(
+                        executor, 
+                        partial(rouge_scorer._score_lcs, new_instruction_tokens), 
+                        tokens
+                    )
+                    for tokens in instruction_data.all_instruction_tokens
+                ]
                 
-                # Gather the results and compute fmeasures
+                # Gather the results; each result is a scoring object
                 rouge_scores = await asyncio.gather(*rouge_futures)
                 fmeasures = [score.fmeasure for score in rouge_scores if hasattr(score, 'fmeasure')]
                 
+                # If the best match is not above a threshold, we keep it
                 if not fmeasures or max(fmeasures) <= 0.8:
                     processed_instruction_data.append(instruction_to_be_processed)
                     processed_instruction_metadata.append(float(numpy.mean(fmeasures)))
-                    #print(processed_instruction_metadata)
-            #print("length of list of instructions kept after self-instruct: " + str(len(processed_instruction_data)))
+
         return processed_instruction_metadata, processed_instruction_data
 
-
-    async def evaluate(self, instruction_data, responses: List[str], eval_type: str = None):# -> Union[Tuple[List[Any], List[Any]], List[float]]:
+    async def evaluate(self, instruction_data, responses: List[str], eval_type: str = None):
+        """
+        Generic evaluation method that either uses:
+        - LLM-based scoring ('llm'),
+        - ROUGE-based scoring ('rouge'),
+        or raises an error if an unknown type is specified.
+        """
         if self.executor is None or self.executor._shutdown:
-            self.executor = ThreadPoolExecutor(max_workers= self.num_workers)
+            self.executor = ThreadPoolExecutor(max_workers=self.num_workers)
 
         if eval_type == "llm":
+            # Evaluate with an LLM in parallel
             scores = await asyncio.gather(
-                *[self.get_llm_eval(instruction, response) for instruction, response in zip(instruction_data, responses)]
+                *[self.get_llm_eval(instruction, response) 
+                  for instruction, response in zip(instruction_data, responses)]
             )
             return scores
         
         elif eval_type == "rouge":
+            # Evaluate using ROUGE
             metadata, scores = await self.get_rouge_eval(instruction_data, responses)
             return metadata, scores
         

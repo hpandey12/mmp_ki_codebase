@@ -1,14 +1,15 @@
 from enum import Enum
 
 class Mutation(Enum):
-    #ADD_CONSTRAINTS0 = f"""Please add one more constraints/requirements into #Instruction#, and create a **New Instruction**"""
-    #INCREASE_REASONING0 = f"""Rewrite #Given Prompt# to make it slightly more complicated, and create a **New Instruction**"""
-    #CONCRETIZE0 =  f"""Make #Instruction# slightly more concrete, and create a **New Instruction**"""
-    #DEEPEN0 = f"""If #Instructiont# contains inquiries about certain issues, the depth and breadth of the inquiry can be increased to create a **New Instruction**"""
-    ADD_CONSTRAINTS = f'''Add new conditions, boundary checks, or variables that meaningfully expand the requirement’s logic without altering its core domain. Avoid introducing deeper domain details—just refine constraints. Make each new constraint clearly relevant and avoid bloat.'''
-    INCREASE_REASONING = f'''Introduce more intricate logical branching or intermediate steps that complicates the decision flow. Ensuring the final outcome remains coherent and consistent. Emphasize a multi-step decision path without drifting into unrelated domains.'''
-    CONCRETIZE = f'''Replace vague statements with explicit numeric thresholds, named constants, or enumerations. Heighten specificity within the existing scenario without adding extra logic to it. Remain within the current domain scope. Ensure the evolved requirement remains measurable and unambiguous.'''
-    DEEPEN = f''' Add richer domain relationships or relevant secondary states that that broaden the scenario’s depth. Enhance depth by exploring additional modes or error paths within the same main logic. Ensure the evolved requirement is logically coherent.'''
+    
+    ADD_CONSTRAINTS = f"""Please add one more constraints/requirements into #Instruction#, and create a **New Instruction**"""
+    INCREASE_REASONING = f"""Rewrite #Given Prompt# to make it slightly more complicated, and create a **New Instruction**"""
+    CONCRETIZE =  f"""Make #Instruction# slightly more concrete, and create a **New Instruction**"""
+    DEEPEN = f"""If #Instructiont# contains inquiries about certain issues, the depth and breadth of the inquiry can be increased to create a **New Instruction**"""
+    #ADD_CONSTRAINTS = f'''Add new conditions, boundary checks, or variables that meaningfully expand the requirement’s logic without altering its core domain. Avoid introducing deeper domain details—just refine constraints. Make each new constraint clearly relevant and avoid bloat.'''
+    #INCREASE_REASONING = f'''Introduce more intricate logical branching or intermediate steps that complicates the decision flow. Ensuring the final outcome remains coherent and consistent. Emphasize a multi-step decision path without drifting into unrelated domains.'''
+    #CONCRETIZE = f'''Replace vague statements with explicit numeric thresholds, named constants, or enumerations. Heighten specificity within the existing scenario without adding extra logic to it. Remain within the current domain scope. Ensure the evolved requirement remains measurable and unambiguous.'''
+    #DEEPEN = f''' Add richer domain relationships or relevant secondary states that that broaden the scenario’s depth. Enhance depth by exploring additional modes or error paths within the same main logic. Ensure the evolved requirement is logically coherent.'''
 
 EVOL_SYS_PROMPT = '''**Role:** You are a **Requirement Evolution Assistant**.  
 **Task:** Take an existing functional requirements (**#Requirements#**) and rewrite them into an entirely new requirements based on the specified **evolution strategy**.
@@ -18,7 +19,7 @@ EVOL_SYS_PROMPT = '''**Role:** You are a **Requirement Evolution Assistant**.
 - The rewritten requirements must be **clearly different** (not just a paraphrase).  
 - The rewritten requirements must remain **clear**, **logically consistent**, and **aligned** with the guidelines below.  
 - **Only output** the final rewritten requirements (no extra explanations or disclaimers).  
-- You may add **no more than 30 words** beyond the original requirement's length.
+- **Ensure** that the generated requirement is **NO MORE THAN 15 WORDS** longer than the original requirement.
 ---
 ### **Guidelines**
 - **Format**
@@ -60,7 +61,7 @@ Using the following evolution strategy:
 {evolution_strategy}
 Complicate the given requirements:  
 {requirements}
-Remember to produce **only** the new requirements — no explanations or disclaimers — and keep the total word count no more than 30 words above the original.
+Remember to produce **only** the new requirements — no explanations or disclaimers — and ensure that **the total word count of the generated instruction is no more than 15 words above the original**.
 '''
 
 INST_SYS_PROMPT = """You are an expert requirements engineer specialized in mechanical engineering. Your job is to produce new, clear, and logically consistent functional requirements.
@@ -137,7 +138,7 @@ How similar are the two prompts? No need to explain the reason.
 
 #########################################
 ###############################
-EVOLVE_SYSTEM_PROMPT = '''
+EVOL_SYS_PROMPT0 = '''
 You are an Instruction Rewriter that rewrites the given #Instruction# into a more complex version. All instructions are software requirements.
 Following are guidelines that need to be taken care of while rewriting the given #Instruction#:
 
@@ -157,14 +158,14 @@ Following are guidelines that need to be taken care of while rewriting the given
 13. **No Testing Instructions**: Avoid instructions about how the requirement should be tested, independently or otherwise. The focus should be on the requirement itself, not the testing process.
 14. **Assume Real-time Updates**: It should be assumed that any changes to variables will be reflected in real-time, hence this should not be stated explicitly in the requirement.
 '''
-EVOLVE_PROMPT = """
+EVOL_USER_PROMPT0 = """
 Please follow the method below to rewrite the given #Instruction# into a more complex version:
 
-- {methods}
+- {evolution_strategy}
 
-#Instruction#: {instruction}
+#Instruction#: {requirements}
 
-REMEMBER that you are generating a more complex version of the instruction (or question), NOT answering #Instruction#. The **New Instruction** should only add 10 to 20 words to the #Instruction#. Write only the **New Instruction**, no need to add any heading.
+REMEMBER that you are generating a more complex version of the instruction (or question), NOT answering #Instruction#. The **New Instruction** should only add 10 to 15 words to the #Instruction#. Write only the **New Instruction**, no need to add any heading.
 """
 
 ##########################################

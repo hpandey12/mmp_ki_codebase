@@ -9,7 +9,7 @@ class BaseEvolver(ABC):
 import asyncio
 import numpy
 from typing import List, Dict, Any
-from mod_prompts import Mutation, EVOLVE_PROMPT, EVOLVE_SYSTEM_PROMPT, EVOL_USER_PROMPT, EVOL_SYS_PROMPT, FUSION_FUSION_AA
+from mod_prompts import Mutation, EVOL_USER_PROMPT, EVOL_SYS_PROMPT, FUSION_FUSION_AA
 from mod_generator import BaseGenerator
 
 class Evolver(BaseEvolver):
