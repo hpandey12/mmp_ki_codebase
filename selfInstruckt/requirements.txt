@@ -1,7 +1,7 @@
 numpy
 rouge_score
 fire
-openai==0.27.8
+openai
 transformers>=4.28.1
 torch
 sentencepiece
@@ -13,3 +13,11 @@ aspose-cells
 pandas
 openpyxl
 tiktoken
+backoff 
+huggingface_hub
+bitsandbytes
+hf_xet
+cuda
+Jinja2
+jsonlines
+sentence-transformers
