@@ -21,3 +21,4 @@ cuda
 Jinja2
 jsonlines
 sentence-transformers
+matlabengine #pip install matlabengine==v where v is the version from the matlab installed on your system (https://pypi.org/project/matlabengine/#history)

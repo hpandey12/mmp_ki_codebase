@@ -1,4 +1,0 @@
-pandas
-ipykernel
-openpyxl
-numpy
