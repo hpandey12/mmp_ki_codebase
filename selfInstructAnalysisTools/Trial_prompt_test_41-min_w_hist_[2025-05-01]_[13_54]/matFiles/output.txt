@@ -1,0 +1,29 @@
+9,Simulink:Commands:ParamUnknown,Math block does not have a parameter named 'Exponent'
+16,Simulink:Commands:InvBlockSpecifier,There is no block named 'simulink/Logic and Bit Operations/Constant'
+19,Simulink:Commands:InvSimulinkObjectName,Invalid Simulink object name: 'Max/2'.
+23,MATLAB:m_unterminated_string,Error: File: D:\HiWi_MMP_MAIN\gitlab\mmp_llm_codebase\selfInstructAnalysisTools\Trial_prompt_test_41-min_w_hist_[2025-05-01]_[13_54]\matFiles\ModelSample_23.m Line: 157 Column: 11
+Character vector is not terminated properly.
+25,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+33,Simulink:Commands:InvSimulinkObjectName,Invalid Simulink object name: 'Switch/2'.
+37,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+43,Simulink:Commands:InvBlockSpecifier,There is no block named 'simulink/Logic and Bit Operations/NOT'
+46,Simulink:Commands:InvSimulinkObjectName,Invalid Simulink object name: 'Switch1/4'.
+59,Simulink:Commands:ParamUnknown,RelationalOperator block does not have a parameter named 'CompareToConstant'
+69,Simulink:Commands:InvSimulinkObjectName,Invalid Simulink object name: 'AND1/3'.
+75,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+77,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+87,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+95,Simulink:Commands:AddBlockCantAdd,A new block named 'StructuralAlarm/AND' cannot be added
+97,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+102,MATLAB:m_unterminated_string,Error: File: D:\HiWi_MMP_MAIN\gitlab\mmp_llm_codebase\selfInstructAnalysisTools\Trial_prompt_test_41-min_w_hist_[2025-05-01]_[13_54]\matFiles\ModelSample_102.m Line: 157 Column: 11
+Character vector is not terminated properly.
+104,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+119,MATLAB:m_unterminated_string,Error: File: D:\HiWi_MMP_MAIN\gitlab\mmp_llm_codebase\selfInstructAnalysisTools\Trial_prompt_test_41-min_w_hist_[2025-05-01]_[13_54]\matFiles\ModelSample_119.m Line: 156 Column: 77
+Character vector is not terminated properly.
+125,Simulink:Commands:AddLineDestAlreadyConnected,The destination port already has a line connection
+127,Simulink:Commands:InvSimulinkObjectName,Invalid Simulink object name: 'AND1/3'.
+132,MATLAB:m_incomplete_statement,Error: File: D:\HiWi_MMP_MAIN\gitlab\mmp_llm_codebase\selfInstructAnalysisTools\Trial_prompt_test_41-min_w_hist_[2025-05-01]_[13_54]\matFiles\ModelSample_132.m Line: 157 Column: 66
+This statement is incomplete.
+133,Simulink:Commands:InvBlockSpecifier,There is no block named 'simulink/Math Operations/Relational Operator'
+135,Simulink:Commands:InvSimulinkObjectName,Invalid Simulink object name: 'AND1/3'.
+141,Simulink:Commands:InvSimulinkObjectName,Invalid Simulink object name: 'Switch/3'.
